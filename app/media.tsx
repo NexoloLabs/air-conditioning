@@ -1,6 +1,5 @@
 import Image from 'next/image';
-import type {CSSProperties} from 'react';
-import {type AssetId, type Case, type Piece} from './catalog';
+import {type AssetId, type Case} from './catalog';
 import media from './media.json';
 
 type Part=keyof typeof media;
@@ -18,6 +17,7 @@ function Product({part,layer,sizes,early,top,design=''}:Slot&{design?:string}){
   <span data-layer="contact" className="contact"/>
   {part.startsWith('outside')&&<><span data-layer="foot-near" className="foot near"/><span data-layer="foot-far" className="foot far"/></>}
   <Photo part={part} sizes={sizes} early={early} top={top}/>
+  {layer?.startsWith('lead-')&&<span className="foil" aria-hidden="true"/>}
  </span>
 }
 const leadSizes='(max-width: 700px) 56vw, 33vw';
@@ -27,7 +27,7 @@ export function Lead(){
  return <div className="stage" data-scene="lead" role="img" aria-label="Бухта трубки, наружный и внутренний блоки настенной сплит-системы">
   <span className="cyclorama" data-layer="studio"/>
   <span className="falloff" data-layer="bounce"/>
-  <span className="back-loop" data-object="lead-loop"><Photo part="arch" sizes={loopSizes} top/></span>
+  <span className="back-loop" data-object="lead-loop"><Photo part="arch" sizes={loopSizes} top/><span className="foil" aria-hidden="true"/></span>
   <Product part="outside" layer="lead-condenser" sizes={fanSizes} early/>
   <Product part="inside" layer="lead-unit" sizes={leadSizes} early/>
  </div>;
@@ -97,9 +97,3 @@ export function Room({art}:{art:Case['art']}){
 export function Fold(){
  return <span className="relief" data-object="relief" aria-hidden="true"><Photo part="relief" sizes={mobile+'90vw, (max-width:900px) 50vw, 47vw'}/></span>
 }
-export function Furniture({piece,no}:{piece:Piece;no:number}){
- return <span className="furniture" style={{'--rank':no} as CSSProperties} data-object={'position-'+piece}><span data-layer="contact"/><Photo part={('map-'+piece) as Part} sizes="(max-width:700px) min(19vw, 118px), 118px"/></span>
-}
-
-
-

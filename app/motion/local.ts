@@ -8,6 +8,7 @@ const crop=(el:HTMLElement,val:number)=>{el.style.clipPath=val>.998?'':'inset(0 
 
 export function local(signal:AbortSignal){
  const frames:Frame[]=[];
+ const firstNumeral=node('#selection .numeral img');
  function put(el:HTMLElement,draw:Frame['draw']){
   frames.push({el,draw});
  }
@@ -105,7 +106,10 @@ export function local(signal:AbortSignal){
    if(r.width===0||r.top>h*1.14||r.bottom<-.12*h)return [];
    const extent=Math.min(r.height,h*.7);
    const usable=clamp(h*.61+extent*.17,extent*.87,h*.87);
-   const p=clamp((h-r.top-Math.min(h*.10,extent*.17))/usable);
+   // A tall viewport can reveal 01 at rest. Do not freeze half a glyph
+   // at the initial fold; retain its independent departing stroke.
+   const printed=f.el===firstNumeral&&r.top+scrollY<h-1;
+   const p=printed?1:clamp((h-r.top-Math.min(h*.10,extent*.17))/usable);
    if(p===f.pos&&!pending.has(f))return [];
    return [{f,p,w:r.width}];
   });

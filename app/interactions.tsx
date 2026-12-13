@@ -1,9 +1,9 @@
 'use client';
 import {createContext,useContext,useLayoutEffect,useRef,useState,type ReactNode,type FormEvent} from 'react';
-import {addKit,captions,changePlace,chooseService,communication,compose,copy,current,furniture,getIntent,initial,
- issues,lists,objects,owner,prepare,rub,wishes,zones,type Channel,type Inquiry,type Kit,type Piece,type Trigger} from './catalog';
+import {addKit,captions,chooseService,communication,compose,copy,current,initial,
+ issues,lists,objects,owner,prepare,rub,type Channel,type Inquiry,type Kit,type Trigger} from './catalog';
 import {Mark,Note,Marker} from './ui';
-import {Furniture,Range} from './media';
+import {Range} from './media';
 
 type Store={form:Inquiry;change:(f:Inquiry)=>void;trigger:(a:Trigger,from:HTMLElement)=>void};
 const Context=createContext<Store|null>(null);
@@ -33,55 +33,6 @@ export function FooterNotes(){
     <div key={id}><button type="button" aria-expanded={info===id} aria-controls={'foot-'+id} onClick={()=>setInfo(info===id?'':id)}>{title}</button>
     <p id={'foot-'+id} hidden={info!==id}>{body}</p></div>)}
  </div>;
-}
-export function Placement(){
- const {form,change}=useDesk();
- const [item,setItem]=useState<Piece>('bed');
- const {places}=form, selected=places[item], names=furniture.filter(([id])=>places[id]!==undefined);
- function place(pos:number,piece:Piece=item){ change({...form,places:changePlace(places,piece,pos)}) }
- const choose=furniture.find(([id])=>id===item)![1];
- return <section id="draft-free-zone" aria-labelledby="zone-title" data-scene="draft-free-zone" className="placement">
-  <div className="plan-side">
-   <fieldset className="furniture-switch"><legend className="sr">Выберите предмет</legend>
-    {furniture.map(([id,text])=><label key={id}>
-     <input type="radio" name="furniture" checked={id===item} onChange={()=>setItem(id)}/>{text}
-    </label>)}
-   </fieldset>
-   <div className="map" role="group" aria-label="Положение в комнате, окно сверху">
-    <span className="window" data-layer="window">Окно</span>
-    <svg data-layer="zones" aria-hidden="true" viewBox="0 0 300 180" preserveAspectRatio="none">
-     <path stroke="currentColor" fill="none" vectorEffect="non-scaling-stroke" d="M100 0V180M200 0V180M0 60H300M0 120H300"/>
-    </svg>
-    {zones.map((text,i)=>{
-     const here=furniture.filter(([id])=>places[id]===i);
-     return <button type="button" key={text} data-zone={i} aria-pressed={i===selected}
-      aria-label={choose+' '+text+(here.length?'. Здесь: '+here.map(([,n])=>n).join(', '):'')}
-      className={'zone size-'+here.length} onClick={()=>place(i===selected?-1:i)}>
-      {here.map(([id],j)=><Furniture key={id} piece={id} no={j}/>)}
-      {selected===i&&<Mark name="check"/>}
-     </button>
-    })}
-   </div>
-   {names.length>0&&<ol className="placed">
-    {names.map(([id,name])=><li key={id}>{name+' '+zones[places[id]!]}
-     <button type="button" aria-label={'Убрать: '+name} onClick={()=>place(-1,id)}><Mark name="close"/></button>
-    </li>)}
-   </ol>}
-  </div>
-  <div className="map-instructions">
-   <h3 id="zone-title">Сюда не дуть</h3>
-   <p>Выберите предмет и отметьте его место на плане или в списке. Можно указать несколько предметов.</p>
-   <label className="field">{choose}
-    <select value={selected??-1} onChange={e=>place(Number(e.target.value))}>
-     <option value="-1">Не указывать</option>
-     {zones.map((z,i)=><option key={z} value={i}>{z.slice(0,1).toUpperCase()+z.slice(1)}</option>)}
-    </select>
-   </label>
-   <p className="wish" role="status">{wishes(places)||'Пожелание появится в запросе на подбор или установку.'}</p>
-   {names.length>0&&<button type="button" className="text-action reset-plan" onClick={()=>change({...form,places:{}})}>Очистить план</button>}
-   <Note>Условная схема комнаты. Она не рассчитывает направление воздуха.</Note>
-  </div>
- </section>;
 }
 type View='kit'|'inquiry'|'channel';
 type NoteEdit={base:string;text:string};
@@ -141,7 +92,6 @@ function Request({next}:{next:()=>void}){
     <label className="unknown"><input type="checkbox" checked={form[empty]} onChange={e=>update({[empty]:e.target.checked})}/>Не знаю<span className="sr">: {title}</span></label>
    </div>
   })}</div>}
-  {getIntent(form)!=='service'&&wishes(form.places)&&<p className="wish">{wishes(form.places)}</p>}
   <label className="field">{mine?'Что нужно сделать с системой?':'Пожелания'}
    <textarea id="wants" autoComplete="off" rows={2} value={form.notes} onChange={e=>update({notes:e.target.value})}/>
   </label>

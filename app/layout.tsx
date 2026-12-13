@@ -4,6 +4,7 @@ import {copy} from './catalog';
 import './style.css';
 import './stills.css';
 import './motion/scene.css';
+import './motion/optics.css';
 import {Motion} from './motion/runtime';
 
 const cyr = localFont({src:'./fonts/cyrillic400.woff2',weight:'400 500',display:'swap',variable:'--font-cyr',adjustFontFallback:false});

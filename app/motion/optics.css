@@ -1,0 +1,218 @@
+/* A short takeover, outside of the three product plates. Its size, margins
+   and reading order also define the no-script/reduced/expanded fallback. */
+.handover{display:flow-root;margin-top:var(--step)}
+.handover #examples{margin-top:var(--step)}
+.handover[data-stack]{isolation:isolate}
+.handover[data-stack] #steps{position:sticky;top:var(--rest);opacity:calc(1 - .36 * var(--cover,0))}
+.handover[data-stack] #examples{position:relative;background:var(--paper);z-index:1}
+.handover[data-stack] #examples:after{
+ content:"";position:absolute;inset:0 -3vw;background:var(--paper);pointer-events:none;z-index:-1
+}
+.handover[data-stack] #examples:before{
+ content:"";position:absolute;inset:auto -3vw 100%;height:min(3.9vw,66px);
+ background:linear-gradient(transparent,var(--paper) 58%);pointer-events:none
+}
+.studio-pause{
+ position:absolute;bottom:1.5%;right:max(1.3rem,calc((100vw - 1630px)/2));
+ display:grid;place-items:center;min-height:44px;width:44px;z-index:2;
+ color:var(--label);cursor:pointer;border-radius:50%
+}
+.studio-pause input{
+ appearance:none;position:absolute;inset:0;border:0;border-radius:50%;margin:0;
+ width:100%;height:100%;cursor:pointer
+}
+.studio-pause svg{width:18px;height:18px;pointer-events:none;fill:currentColor}
+.studio-pause input:checked+svg .pause,.studio-pause input:not(:checked)+svg .resume{display:none}
+.studio-pause:has(:active),.studio-pause:has(:focus-visible){background:var(--white)}
+@media(max-width:700px){
+ .studio-pause{right:max(.42rem,env(safe-area-inset-right));bottom:0}
+ #lead:has(.studio-pause:not([hidden]))>.disclosure{justify-self:start;max-width:calc(100% - 48px)}
+}
+/* The mask is the same decoded transparent source as the art. The moving
+   reflection follows its contour, not a shine across the page or text. */
+.foil{position:absolute;inset:0;pointer-events:none;overflow:hidden;mask-size:100% 100%;mask-repeat:no-repeat;transform-origin:50% 94%}
+.stage:not([data-ambient]) .foil,.foil:not([style*="mask-image"]){visibility:hidden}
+.foil:after,.foil:before{content:"";position:absolute;inset:0;opacity:0}
+.back-loop .foil:after{
+ inset:0 auto auto 0;width:31%;height:26%;
+ background:radial-gradient(ellipse,#fff 8%,rgba(255,255,255,.62) 31%,transparent 68%);
+ animation:turning 6.4s linear infinite paused
+}
+.stage .inside .foil:after{
+ background:linear-gradient(106deg,transparent 23%,#fff5 35%,#fff9 44%,#fff4 53%,transparent 66%);
+ clip-path:polygon(5% 0,100% 0,100% 80%,5% 84%);
+ animation:brushed 6.4s ease-in-out infinite paused
+}
+.stage .outside .foil:after{
+ background:linear-gradient(101deg,transparent 55%,#fff9 72%,transparent 88%);
+ clip-path:polygon(0 4%,100% 0,100% 16%,0 11%);
+ animation:gasket 6.4s ease-in-out infinite paused
+}
+.stage[data-live=true] .foil:after{animation-play-state:running}
+@keyframes turning{
+ 0%{opacity:0;transform:translate(-23%,135%)}
+ 6%{opacity:.9;transform:translate(-13%,74%)}
+ 13%{opacity:1;transform:translate(31%,6%)}
+ 20%{opacity:1;transform:translate(98%,-26%)}
+ 27%{opacity:1;transform:translate(165%,-8%)}
+ 34%{opacity:1;transform:translate(213%,45%)}
+ 42%{opacity:.91;transform:translate(233%,126%)}
+ 49%,100%{opacity:0;transform:translate(224%,187%)}
+}
+@keyframes gasket{
+ 0%,35%{opacity:0;transform:translateX(42%)}
+ 46%,50%{opacity:.84;transform:translateX(8%)}
+ 60%,100%{opacity:0;transform:translateX(-54%)}
+}
+@keyframes brushed{
+ 0%,47%{opacity:0;transform:translateX(78%)}
+ 61%{opacity:.94;transform:translateX(40%)}
+ 86%{opacity:1;transform:translateX(-19%)}
+ 100%{opacity:0;transform:translateX(-64%)}
+}
+@media(max-width:1023px),(pointer:coarse){
+ .stage .foil:after{animation-duration:7.8s}
+ .stage .outside .foil:after{animation:none}
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ /* Settle to the unchanged reading pose. Incoming and departing sides
+    are sampled from document position, never a delayed CSS transition. */
+ html[data-composed] .study-title{display:block}
+ [data-cue]{--ink:0;--enter:max(0,calc(-1 * var(--ink)));--exit:max(0,var(--ink));--edge:max(var(--exit),var(--enter));--span:clamp(12px,1.53vw,26px)}
+ #lead[data-cue=handoff]{--join:var(--ink);background:color-mix(in srgb,var(--studio),var(--paper) calc(86% * var(--exit)))}
+ [data-cue=handoff] .inside .foil:before{
+  opacity:calc(1 - max(calc(1 - 2 * var(--join)),calc(2 * var(--join) - 1)));
+  background:linear-gradient(98deg,transparent 11%,#fff9 39%,transparent 72%);
+  translate:calc(90% - var(--join) * 157%) 0;clip-path:polygon(2% 67%,100% 58%,100% 95%,2% 98%)
+ }
+ [data-cue=colophon]{box-shadow:inset 0 1px 0 rgb(68 68 68 / calc(.15 * var(--edge)))}
+ [data-cue=colophon] .channels{color:color-mix(in srgb,var(--label),var(--action) calc(75% * var(--edge)))}
+ [data-cue=colophon] .channels .i-chat{rotate:calc(-10deg * var(--edge))}
+ [data-cue=mast]{opacity:calc(1 - .19 * var(--exit));text-underline-offset:.2em}
+ [data-cue=type]{translate:calc(-1 * var(--span) * var(--exit)) 0;opacity:calc(1 - .18 * var(--exit))}
+ [data-cue=subhead]{translate:calc(-.55 * var(--span) * var(--exit)) 0}
+ [data-cue=bounce]{scale:calc(1 - .12 * var(--exit)) 1}
+ [data-cue=studio]{opacity:calc(1 - .67 * var(--exit))}
+ [data-cue=head]{
+  translate:calc(var(--span) * var(--ink) * -.84) 0;
+  opacity:calc(1 - .3 * var(--enter) - .18 * var(--exit));
+  transform-origin:left center;scale:calc(1 - .025 * var(--edge)) 1
+ }
+ #prices [data-cue=head],#examples [data-cue=head]{translate:calc(var(--span) * var(--ink)) 0}
+ /* Keep muted captions and fixture notices above 4.5:1 even at the edge.
+    Their lateral travel and type compression carry the main gesture. */
+ [data-cue=copy],[data-cue=legend]{
+  translate:calc(var(--span) * var(--ink) * .54) 0;
+  opacity:calc(1 - .022 * var(--enter) - .016 * var(--exit))
+ }
+ [data-cue=legend]{translate:calc(var(--span) * var(--ink) * -.39) 0;opacity:calc(1 - .02 * var(--edge))}
+ [data-cue=frame]{clip-path:inset(0 calc(10% * var(--enter)) 0 calc(4% * var(--exit)) round var(--curve))}
+ .tabletop[data-cue=frame]{clip-path:inset(0 calc(4% * var(--exit)) 0 calc(11% * var(--enter)) round var(--curve))}
+ /* The tablet can show 01 on arrival: a reading hold must have an onward
+    stroke even when the ordinary entry mask has already opened. */
+ [data-cue=folio]{opacity:calc(1 - .41 * var(--exit));scale:calc(1 - .1 * var(--exit)) 1;transform-origin:left}
+ /* The supply wire is the fixed registration point for the exploded view.
+    Keep its location, but carry the light onto its sheath in free flow. */
+ .spread[data-cue=frame] .wire img{filter:brightness(calc(1 + .35 * var(--edge)))}
+ [data-cue=plinth]{box-shadow:inset 0 0 0 calc(1px * var(--edge)) #dededd}
+ .study-title[data-cue=head]{translate:none;scale:calc(1 - .061 * var(--edge)) 1;transform-origin:left}
+ .type :is([data-cue=name],[data-cue=amount],[data-cue=legend]){
+  translate:none;scale:calc(1 - .072 * var(--edge)) 1;transform-origin:center
+ }
+ .type [data-cue=name]{transform-origin:left;opacity:calc(1 - .19 * var(--edge))}
+ .type [data-cue=amount]{transform-origin:right}
+ [data-cue=label]{scale:calc(1 - .054 * var(--edge)) 1;transform-origin:left;opacity:calc(1 - .02 * var(--edge))}
+ [data-cue=amount]{
+  scale:calc(1 - .065 * var(--edge)) 1;transform-origin:right;
+  opacity:calc(1 - .18 * var(--edge));font-variant-numeric:tabular-nums
+ }
+ [data-cue=total]{border-color:color-mix(in srgb,var(--line),transparent calc(72% * var(--edge)))}
+ [data-cue=rule]{position:relative;border-color:transparent}
+ [data-cue=rule]:before{
+  content:"";position:absolute;inset:auto 0 -1px;height:1px;
+  pointer-events:none;background:var(--divider);transform-origin:left;
+  scale:calc(1 - .82 * var(--enter) - .42 * var(--exit)) 1
+ }
+ .list-questions [data-cue=rule]:before{transform-origin:right}
+ [data-cue=row]{translate:calc(-.64 * var(--span) * var(--ink)) 0;opacity:calc(1 - .21 * var(--edge))}
+ [data-cue=row]:has(.mark){opacity:calc(1 - .02 * var(--edge))}
+ .list-questions [data-cue=row]{translate:calc(.38 * var(--span) * var(--ink)) 0}
+ [data-cue=step]{translate:calc(-1 * var(--span) * var(--ink)) 0;opacity:calc(1 - .33 * var(--edge))}
+ .list-steps li:nth-child(3n+2) [data-cue=step]{translate:calc(.72 * var(--span) * var(--ink)) 0}
+ [data-cue=room]{clip-path:inset(calc(14% * var(--enter)) 0 0 calc(5% * var(--exit)) round var(--curve))}
+ .office[data-cue=room]{clip-path:inset(0 0 calc(10% * var(--exit)) calc(20% * var(--enter)) round var(--curve))}
+ [data-cue=interior]{opacity:calc(1 - .18 * var(--edge))}
+ [data-cue=wall]{translate:calc(.34 * var(--span) * var(--ink)) 0}
+ [data-cue=glazing]{opacity:calc(1 - .93 * var(--edge))}
+ [data-cue=room-name]{translate:calc(-.6 * var(--span) * var(--ink)) 0;opacity:calc(1 - .22 * var(--edge))}
+ .list-reviews [data-cue=voice]::first-letter{color:color-mix(in srgb,currentColor,var(--line) calc(74% * var(--edge)))}
+ [data-cue=voice]{transform-origin:left center;scale:calc(1 - .043 * var(--edge)) 1;translate:calc(1.2 * var(--span) * var(--ink)) 0}
+ .list-reviews>div:nth-child(even) [data-cue=voice]{transform-origin:right;translate:calc(-1 * var(--span) * var(--ink)) 0}
+ #invitation[data-cue=band]{background:color-mix(in srgb,var(--band),var(--paper) calc(56% * var(--edge)))}
+ [data-cue=press]{translate:calc(-1 * var(--ink) * var(--span)) 0;opacity:calc(1 - .33 * var(--edge))}
+ [data-cue=action]{opacity:calc(1 - .21 * var(--edge))}
+ [data-cue=action] .icon,[data-cue=rule] .icon{scale:calc(1 - .32 * var(--edge))}
+ [data-cue=action]:is(.capsule) [data-layer=cap-shadow]{opacity:calc(1 - .65 * var(--edge))}
+ [data-cue]:focus-visible,[data-cue]:focus-within{opacity:1}
+ [data-cue=rule]:is(:focus-within,:active) [data-cue=row]{translate:none;opacity:1}
+ .field:focus-within,.unknown:focus-within,.choice:focus-within{color:var(--selected)}
+ .kit-body .mini,.modal-intro :is(h2,p,.sum,.issue,.selections,.previous,.task-full){animation:weight-in .23s ease-out}
+ dialog[open] .modal-intro :is(.field,.unknown,.choice,.text-action){animation:align-field .18s ease-out}
+ @keyframes weight-in{from{opacity:.73;translate:.4em 0}}
+ @keyframes align-field{from{opacity:.75}}
+ @supports(animation-timeline:view()){
+  /* The dialog owns its own scrollport; input fields never move. */
+  dialog[open] .modal-intro :is(h2,p,.mini,.sum,.selections):not(:focus-within){
+   animation:leaf linear both;animation-timeline:view();animation-range:entry 0% exit 100%
+  }
+  @keyframes leaf{0%{translate:-.42em 0;opacity:.78}20%,80%{translate:none;opacity:1}100%{translate:.35em 0;opacity:.86}}
+ }
+}
+@media(max-width:1023px),(pointer:coarse){[data-cue]{--span:clamp(7px,2.1vw,12px)}}
+/* No pointer inference from a synthetic click. data-mouse is set only by
+   real eligible mouse movement. Decorative artwork never gets a hand. */
+@media(min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .outside .foil:before{transition:opacity .27s,translate .35s}
+ html[data-mouse] .inside:hover .foil:before{background:linear-gradient(170deg,transparent 58%,#fffb 67%,transparent 73%);translate:0 0}
+ .outside .foil:before{background:linear-gradient(91deg,transparent 53%,#fff7 74%,transparent 92%);translate:10% 0}
+ html[data-mouse] .stage :is(.outside,.inside){pointer-events:auto}
+ html[data-mouse] .stage :is(.outside,.inside):hover .foil:before{opacity:1;translate:0 0}
+ .detail .blade img,.detail .macro-holder>img,.spread>:not(.wire)>img,.tabletop .item,.type .mini img,
+ .kit-body .item img,.room .bed>img,.room .partition{transition:filter .25s ease-out}
+ .relief{transition:opacity .28s}
+ html[data-mouse] .detail:hover .blade img{filter:brightness(1.18) contrast(1.1)}
+ html[data-mouse] .detail:hover .macro-holder>img{filter:contrast(1.09)}
+ html[data-mouse] .spread:hover img{filter:contrast(1.11)}
+ html[data-mouse] .spread[data-cue=frame] .wire:hover img{filter:brightness(1.3) contrast(1.1)}
+ html[data-mouse] .spread>span:hover img{filter:brightness(1.23) contrast(1.06)}
+ html[data-mouse] .tabletop:hover .machine{filter:brightness(1.065)}
+ html[data-mouse] .tabletop .remote:hover{filter:brightness(1.2) contrast(1.16)}
+ html[data-mouse] .tabletop .prop:hover{filter:brightness(1.13) contrast(1.12)}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .wall .inside img{filter:brightness(1.12) contrast(1.08)}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) :is(.outside,.outside2) img{filter:contrast(1.13)}
+ .multi .multi-lower img{transition-delay:.06s}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .multi img{filter:contrast(1.24) brightness(1.035)}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .cassette img{filter:brightness(1.12) contrast(1.16)}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .duct img{filter:brightness(1.10) contrast(1.11)}
+ .room .daylight:after,.office .glass:after,.relief:after{
+  content:"";pointer-events:none;position:absolute;inset:0;opacity:0;
+  transition:opacity .29s ease,translate .42s ease
+ }
+ .bedroom .daylight:after{background:linear-gradient(113deg,#fff9,transparent 50%);translate:-9% 0}
+ .office .glass:after{background:linear-gradient(101deg,transparent 9%,#fff9 34%,transparent 72%);translate:-24% 0}
+ .relief:after{background:linear-gradient(117deg,transparent 36%,#ffffff95 45%,transparent 64%);translate:-12% 0}
+ html[data-mouse] .bedroom:hover .daylight:after,html[data-mouse] .office:hover .glass:after,
+ html[data-mouse] #invitation:hover .relief:after{opacity:1;translate:none}
+ html[data-mouse] .bedroom:hover .bed>img{filter:brightness(1.055)}
+ html[data-mouse] .office:hover .partition{filter:contrast(1.18)}
+ html[data-mouse] #invitation:hover .relief{opacity:.93}
+ html[data-mouse] :is(.studio-pause,.draft,.dismiss,.unknown,.choice label,.selections button):hover{background-color:#00000009}
+ html[data-mouse] dialog button:hover{text-decoration:underline;text-underline-offset:.2em}
+ html[data-mouse] :is(input:not([type=checkbox],[type=radio]),select,textarea):hover{outline:1px solid var(--label);outline-offset:1px}
+}
+@media print,(prefers-reduced-motion:reduce),(forced-colors:active){
+ .foil,.studio-pause{display:none!important}
+ .handover[data-stack] #steps{position:static;opacity:1}
+}
+@media print{[data-cue]{--ink:0!important}}
+

@@ -3,6 +3,7 @@ import {useEffect} from 'react';
 import {all,node,readyFrame,desktop,human,notice,type Reel} from './tools';
 import {createResources} from './readiness';
 import {local} from './local';
+import {compose} from './composition';
 import {feedback,pointer,opening} from './response';
 import {navigate} from './navigation';
 
@@ -16,8 +17,14 @@ function studio(signal:AbortSignal){
  let reel:Reel|undefined,mouse:AbortController|undefined;
  let chapter:typeof import('./exhibit')|undefined,preparing:Promise<void>|undefined;
  let keyboard=false,started=false,queued=0,last='',pointerDevice=false;
- const nav=navigate(signal,id=>reel?.anchor(id));
- const refresh=local(signal);
+ const nav=navigate(signal,id=>{
+  if(id==='steps'&&document.querySelector('.handover[data-stack]'))
+   return node('.handover').getBoundingClientRect().top+scrollY-16;
+  return reel?.anchor(id);
+ });
+ const refreshLayers=local(signal);
+ const score=compose(signal,()=>pointerDevice||keyboard);
+ const refresh=()=>{refreshLayers();score.refresh()};
  const cancelUI=feedback(signal);
  let cancelOpening=()=>{};
  function eligible(){
@@ -96,7 +103,7 @@ function studio(signal:AbortSignal){
   if(signal.aborted||!started)return;
   cancelAnimationFrame(queued);
   queued=requestAnimationFrame(()=>{
-   device();
+   device();score.profile();
    const resize=(W!==innerWidth||H!==innerHeight),previous=reading;
    if(eligible())void ensure();else revise();
    W=innerWidth;H=innerHeight;
@@ -112,21 +119,24 @@ function studio(signal:AbortSignal){
  }
  // Keyboard traversal through the three plates uses the native non-layered equivalent.
  function naturalForKeyboard(event:KeyboardEvent){
-  if(event.key!=='Tab'||!reel||document.querySelector('dialog[open]'))return;
+  if(event.key!=='Tab'||keyboard||!desktop()||document.querySelector('dialog[open]'))return;
   const el=document.activeElement;
-  if(el?.closest('.exhibit,#draft-free-zone,#services')){
-   keyboard=true;revise();
+  // From the hero the next focusable content is now the service plate.
+  // Expose the natural reading order before Tab can skip the inert plates,
+  // even when the optional desktop timeline is still being prepared.
+  if(el?.closest('.exhibit,#services')||(!event.shiftKey&&el?.closest('#lead,#selection'))){
+   keyboard=true;revise();score.profile();
   }
  }
  document.addEventListener('keydown',naturalForKeyboard,{signal});
  document.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch'||e.pointerType==='pen'){pointerDevice=true;device();revise()}
+  if(e.pointerType==='touch'||e.pointerType==='pen'){pointerDevice=true;device();revise();score.profile()}
   if(e.pointerType==='mouse'&&desktop()&&(keyboard||pointerDevice)&&!host.contains(e.target as Node)){
    pointerDevice=false;keyboard=false;calibrate();
   }
  },{signal,capture:true});
  const size=new ResizeObserver(calibrate);
- for(const el of [...plates,node('#lead'),node('#selection'),node('#draft-free-zone')])size.observe(el);
+ for(const el of [...plates,node('#lead'),node('#selection')])size.observe(el);
  for(const query of ['(prefers-reduced-motion: reduce)','(hover: hover)','(pointer: fine)','(any-pointer:coarse)','(orientation:portrait)','(forced-colors:active)']){
   matchMedia(query).addEventListener('change',calibrate,{signal});
  }
@@ -143,7 +153,7 @@ function studio(signal:AbortSignal){
   try{
    await resources.first();
    if(signal.aborted)return;
-   resources.watch();device();
+   resources.watch();device();score.start();
    started=true;
    // An initial deep link must resolve to a prepared hold; the ordinary hero never waits for the desktop chunk.
    if(onStage()&&eligible())await ensure();
@@ -154,7 +164,7 @@ function studio(signal:AbortSignal){
    if(signal.aborted)return;
    const entry=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
    if(entry?.type==='navigate'&&entry?.transferSize!==0)cancelOpening=opening(signal);
-   resources.open();
+   resources.open();score.profile();
   }catch{resources.fail()}
  }
  void start();

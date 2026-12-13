@@ -24,7 +24,7 @@ export const communication:{channels:Channel[];phone:DisplayContact[];address:Di
 };
 export const menu=[['selection','Подбор'],['systems','Системы'],['services','Услуги'],['prices','Цены'],['contacts','Контакты']] as const;
 export const captions={
- selection:['Куда не должен дуть кондиционер?','Укажите, где кровать или рабочее место. Так мастеру будет проще обсудить с вами место для блока.'],
+ selection:['Как подобрать систему?','Укажите число комнат и площадь. Добавьте, куда выходят окна и когда в комнате жарче всего.'],
  installation:['Что входит в установку?','Уточните стоимость соединения блоков, крепежа, отвода конденсата и доступа к фасаду.'],
  service:['Система уже есть?','Назовите модель, если знаете, и опишите, что изменилось в работе кондиционера.'],
  systems:'Какой тип рассмотреть?',services:'С чем помочь?',prices:'Почему цена блока и сумма с установкой отличаются?',steps:'Что обсудить с мастером?',examples:'От помещения к запросу',reviews:'Отзывы о подборе и монтаже',questions:'Что уточнить до заказа?',contacts:'Как связаться',
@@ -32,7 +32,7 @@ export const captions={
 } as const;
 export const fixtures={
  systems:[
- {id:'wall',art:'wall',name:'Настенная система',value:35000,parts:'Один настенный внутренний блок и наружный блок.',question:'Где находится зона сна или рабочее место?'},
+ {id:'wall',art:'wall',name:'Настенная система',value:35000,parts:'Один настенный внутренний блок и наружный блок.',question:'В какой комнате нужен кондиционер и куда выходят окна?'},
  {id:'multi',art:'multi',name:'Мультисплит',value:87000,parts:'Два внутренних блока и один общий наружный блок.',question:'Сколько помещений и где можно разместить наружный блок?'},
  {id:'cassette',art:'cassette',name:'Кассетная система',value:76000,parts:'Кассетный внутренний блок, декоративная панель и наружный блок.',question:'Как устроен потолок и есть ли место для обслуживания над ним?'},
  {id:'duct',art:'duct',name:'Канальная система',value:95000,parts:'Канальный внутренний блок и наружный блок. Воздуховоды обсуждаются отдельно.',question:'Какие помещения нужно связать и предусмотрены ли воздуховоды?'}
@@ -61,20 +61,16 @@ export function collection<K extends keyof Lists>(key:K, verified:Lists[K]=[] as
 }
 export const lists:Lists={systems:collection('systems'),services:collection('services'),quotes:collection('quotes'),tariffs:collection('tariffs'),steps:collection('steps'),examples:collection('examples'),reviews:collection('reviews'),questions:collection('questions')};
 export const objects=[['flat','Квартира'],['house','Частный дом'],['business','Коммерческое помещение']] as const;
-export const furniture=[['bed','Кровать'],['desk','Стол'],['sofa','Диван']] as const;
-export type Piece=typeof furniture[number][0];
-export const zones=['слева у окна','у окна по центру','справа у окна','слева по центру','в центре комнаты','справа по центру','слева напротив окна','по центру напротив окна','справа напротив окна'];
 export function rub(value:number){return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽';}
 export const ink={hero:'headline',end:'close',studies:['01','02','03']};
 
 
-export type PlaceMap=Partial<Record<Piece,number>>;
 export type Inquiry={
  service:string;kit:string;offer:string;base:string;object:string;
  count:string;area:string;unknownCount:boolean;unknownArea:boolean;
- model:string;notes:string;places:PlaceMap;
+ model:string;notes:string;
 };
-export const initial:Inquiry={service:'',kit:'',offer:'',base:'',object:'',count:'',area:'',unknownCount:false,unknownArea:false,model:'',notes:'',places:{}};
+export const initial:Inquiry={service:'',kit:'',offer:'',base:'',object:'',count:'',area:'',unknownCount:false,unknownArea:false,model:'',notes:''};
 export type Trigger=
  | {kind:'draft'|'advice'|'service'}
  | {kind:'system'|'example'|'task'|'quote'|'tariff';id:string}
@@ -120,15 +116,6 @@ export function prepare(form:Inquiry,action:Trigger):Inquiry{
  default:return form;
  }
 }
-export function wishes(places:PlaceMap){
- const lines=furniture.filter(([id])=>places[id]!==undefined).map(([id,name])=>name+' '+zones[places[id]!]+'.');
- return lines.length?[...lines,'Прошу учесть это при выборе места блока.'].join(' '):'';
-}
-export function changePlace(places:PlaceMap,id:Piece,position:number){
- const result={...places};
- if(position<0||position>=zones.length)delete result[id];else result[id]=position;
- return result;
-}
 export function issues(form:Inquiry){
  const errors:{area?:string;count?:string}={};
  if(owner(form))return errors;
@@ -157,7 +144,6 @@ export function compose(form:Inquiry){
  if(kit)lines.push((kit.status==='verified'?'Комплект: ':'Пример комплекта: ')+kit.name+' ('+rub(kit.value)+', без установки).');
  if(offer)lines.push((offer.status==='verified'?'':'Пример: ')+offer.unit+' — '+rub(offer.amount)+'.'+(kit?' Итого за комплект и монтаж: '+rub(kit.value+offer.amount)+'.':''));
  if((kit&&kit.status!=='verified')||(offer&&offer.status!=='verified'))lines.push('Суммы приведены для примера. Прошу уточнить актуальную стоимость и состав.');
- if(getIntent(form)!=='service'&&wishes(form.places))lines.push(wishes(form.places));
  if(form.notes.trim())lines.push(form.notes.trim());
  if(!offer&&!kit)lines.push(getIntent(form)==='service'?'Что войдёт в обслуживание и сколько оно стоит?':'Какие данные понадобятся для уточнения стоимости?');
  return lines.join('\n');

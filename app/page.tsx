@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 import {captions,capacity,communication,copy,lists,menu,priceFor,rub,type Lists,type ChosenOffer,type Row} from './catalog';
-import {Control,Desk,FooterNotes,More,Placement} from './interactions';
+import {Control,Desk,FooterNotes,More} from './interactions';
 import {ArtTitle,Context,Detail,Fold,Lead,Numeral,Range,Room,Spread} from './media';
 import {hasDemo,Mark,Marker,Note} from './ui';
 
@@ -23,6 +23,10 @@ function Hero(){
    <DraftButton/>
   </div>
   <Lead/>
+  <label className="studio-pause" hidden>
+   <input type="checkbox" aria-label="Приостановить подсветку оборудования"/>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path className="pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path className="resume" d="M6 4l13 8-13 8z"/></svg>
+  </label>
   <Note>Комплект показан для примера.</Note>
  </section>
 }
@@ -179,7 +183,6 @@ export default function Home(){
    <Hero/>
    <div className="page">
     <Study number={1} scene="selection"><Detail/></Study>
-    <Placement/>
     <div className="exhibit"><div className="page rail">
     <Study number={2} scene="installation"><Spread/></Study>
     <Study number={3} scene="service"><Context/></Study>
@@ -187,8 +190,7 @@ export default function Home(){
     </div></div>
     <Services/>
     <Prices/>
-    <Steps/>
-    <Examples/>
+    <div className="handover"><Steps/><Examples/></div>
     <Reviews/>
     <Questions/>
     <Invitation/>

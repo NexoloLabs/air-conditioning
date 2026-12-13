@@ -50,13 +50,12 @@ body:has(#startup:is([aria-busy=true],[data-error]))>:is(header,main,footer){vis
  opacity:var(--gleam,0);transform:translateX(var(--shine,0));mix-blend-mode:screen
 }
 .stage .back-loop img{transform-origin:50% 94%}
-.furniture{pointer-events:none}
 #invitation .relief img {transform-origin:center}
 @media (prefers-reduced-motion:no-preference) {
  .text-action .i-down,details .i-down {transition:transform 155ms ease-out}
  .i-go {transition:translate 150ms ease-out}
  html[data-mouse] button:not(:disabled):hover .i-go,button:not(:disabled):active .i-go {translate:11% -11%}
- .zone .i-check,.choice .i-check,.unknown input:checked{animation:mark-choice 145ms ease-out}
+ .choice .i-check,.unknown input:checked{animation:mark-choice 145ms ease-out}
  dialog[open]{transition:box-shadow .16s ease-out}
  [data-extra]:not([hidden]),.asides p:not([hidden]),details[open]>p {animation:unfold .18s ease-out}
 }

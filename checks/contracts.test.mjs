@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initial,lists,communication,capacity,collection,prepare,addKit,chooseService,issues,wishes,changePlace,compose,priceFor,rub} from '../app/catalog.ts';
+import {initial,lists,communication,capacity,collection,prepare,addKit,chooseService,issues,compose,priceFor,rub} from '../app/catalog.ts';
 
 test('approved slots have distinct identities and explicit sources',()=>{
  for (const [k,v] of Object.entries(lists)){
@@ -29,12 +29,10 @@ test('changing service clears price and prior selections incompatible with the n
  const k=addKit(chosen,lists.systems.at(-1).id);assert.equal(k.offer,'');assert.equal(k.kit,lists.systems.at(-1).id);
  const advice=chooseService(k,'');assert.equal(advice.kit,'');
 });
-test('multiple overlapping positions remain independent and never imply calculations',()=>{
- const p=changePlace(changePlace(changePlace({},'bed',2),'desk',2),'sofa',2);
- assert.equal(Object.keys(p).length,3); assert.ok(wishes(p).includes('Кровать справа у окна.'));
- const q=changePlace(p,'desk',-1);assert.equal(Object.keys(q).length,2);
- assert.ok(!wishes(q).includes('Стол'));
- assert.equal(compose(prepare({...initial,places:q},{kind:'service'})).includes('Кровать'),false);
+test('the draft is composed only from standard inquiry fields',()=>{
+ assert.deepEqual(Object.keys(initial).sort(),['area','base','count','kit','model','notes','object','offer','service','unknownArea','unknownCount']);
+ const text=compose({...initial,count:'2',area:'35',notes:'Окна на юг.'});
+ assert.ok(text.includes('Комнат: 2.')&&text.includes('35 м²')&&text.includes('Окна на юг.'));
 });
 test('optional measures, positive area with comma, integer rooms and no silently accepted invalid characters',()=>{
  assert.deepEqual(issues(initial),{});

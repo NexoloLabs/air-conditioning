@@ -160,35 +160,10 @@ h1,.letterpress {display:block;position:relative}
 .tabletop .booklet {width:min(24%,166px);left:-7%;top:-15%;transform:rotate(-67deg)}
 .tabletop .pouch {width:21%;right:5%;top:-19%;transform:rotate(9deg)}
 .tabletop .cloth {width:16%;left:41%;bottom:-17%}
-/* A short room notation, following the first detail. */
-.page>.placement {margin-top:clamp(22px,2.1vw,40px);display:grid;grid-template-columns:54% 1fr;gap:4.08%;align-items:center}
-.plan-side {width:min(76%,540px);margin-inline:auto}
-.furniture-switch {display:flex;justify-content:center;gap:6%}
-.furniture-switch label,.choice label {position:relative;display:flex;align-items:center;min-height:var(--hit);cursor:pointer;font-size:var(--caption)}
-.furniture-switch label:has(:checked){font-weight:500;text-decoration:underline;text-underline-offset:.34em}
-.furniture-switch input,.choice input {appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.map {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));isolation:isolate;position:relative;aspect-ratio:1.75;border:4px solid #e6e5e3;margin-top:1.6em;background:var(--tile);box-shadow:inset 4px 4px 7px rgba(0,0,0,.048)}
-.window {position:absolute;left:32%;right:32%;top:-.5em;height:.7em;text-align:center;color:var(--label);background:var(--paper);font-size:var(--small);line-height:1;border-block:1px solid var(--line);text-indent:-100vmax}
-.window:after {content:'Окно';position:absolute;left:0;top:-1.45em;width:100%;text-indent:0}
-.map>svg {width:100%;height:100%;position:absolute;inset:0;z-index:-1;color:#d4d4d4}
-.zone {position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;gap:0;min-width:0}
-.zone .i-check {position:absolute;width:18px;height:18px;top:3px;right:3px;background:var(--white);border-radius:50%;padding:2px;stroke-width:2}
-.zone[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--selected)}
-.zone:focus-visible {z-index:2;outline-offset:1px}
-.furniture {display:block;position:relative;width:65%;height:82%}
-.furniture img {object-fit:contain;position:relative;height:100%}
-.furniture [data-layer=contact] {position:absolute;inset:7% -5% -11% 1%;background:radial-gradient(ellipse closest-side,rgba(0,0,0,.21),transparent)}
-.size-2 .furniture {width:43%}
-.size-3 .furniture {width:30%}
-@media(min-width:1024px) and (hover:hover) and (pointer:fine) and (any-pointer:fine){html[data-mouse] .zone:hover{background:#00000006}}
-.placed {list-style-position:inside;margin-top:.7em}
-.placed li,.placed button {font-size:var(--caption);color:var(--label)}
-.placed button,.selections button {text-align:center;min-width:var(--hit)}
-.map-instructions {max-width:39ch}
-.map-instructions>p:not(.disclosure),.detail-text,.list-steps p {margin-top:.7em;color:var(--muted)}
-.map-instructions .field {margin-top:1em}
-.map-instructions .wish,.brief .wish {color:var(--ink);font-size:var(--caption);margin-top:.68em}
-.reset-plan {font-size:var(--small)}
+.choice label {position:relative;display:flex;align-items:center;min-height:var(--hit);cursor:pointer;font-size:var(--caption)}
+.choice input {appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.selections button {text-align:center;min-width:var(--hit)}
+.detail-text,.list-steps p {margin-top:.7em;color:var(--muted)}
 /* Four tactile studies of assemblies, each grounded on one plane. */
 .page>#systems {margin-top:clamp(25px,3vw,58px)}
 .range-head {display:flex;align-items:center;justify-content:space-between;margin-bottom:1em;gap:1em}
@@ -326,7 +301,6 @@ dialog .disclosure {margin-top:1.04em}
 .selections p {margin-block:.2em}
 .selections button {vertical-align:middle}
 .continue,.copier {margin-top:.85em;font-size:1rem}
-.brief .wish {margin:.3em 0 .85em}
 .previous {margin-block:1em;font-size:var(--caption)}
 .previous p {white-space:pre-line}
 .choice {display:grid;gap:.5em;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -344,7 +318,6 @@ dialog .disclosure {margin-top:1.04em}
  .study-2 .study-caption {padding-left:5%}
  .study-caption .numeral {margin-bottom:14px}
  .study-caption p:not(.disclosure) {margin-top:.75em}
- .plan-side {width:90%}
  .range-head {margin-bottom:.6em}
  .list-systems {grid-template-columns:repeat(4,minmax(0,1fr))}
  .kit-name {font-size:.95em}
@@ -367,8 +340,6 @@ dialog .disclosure {margin-top:1.04em}
  .detail,.tabletop {aspect-ratio:1.68}
  .macro-holder {width:139%;left:-24%;bottom:4%}
  .spread {aspect-ratio:1.87}
- .page>.placement {grid-template-columns:52% 1fr;gap:3.3%}
- .plan-side {width:100%}
  .list-systems {column-gap:8px}
  .type {font-size:1rem}
  .range-head h2 {max-width:65%}
@@ -400,7 +371,7 @@ dialog .disclosure {margin-top:1.04em}
  .stage .falloff {width:121%;right:-9%}
  .stage .inside .cast {right:-13%}
  #lead>.disclosure {font-size:.75rem;line-height:1.2;margin-top:.5em}
- .page>.study,.page>.placement,.page>.study-2,.page>.study-3 {display:flex;align-items:stretch;flex-direction:column;gap:22px}
+ .page>.study,.page>.study-2,.page>.study-3 {display:flex;align-items:stretch;flex-direction:column;gap:22px}
  .page>.study-2,.page>.study-3 {margin-top:36px}
  .study-caption,.study-2 .study-caption {padding:0;width:100%;max-width:none;display:grid;grid-template-columns:15% 1fr;column-gap:4%;justify-content:start;align-items:start}
  .study-caption h2 {display:contents}
@@ -414,10 +385,6 @@ dialog .disclosure {margin-top:1.04em}
  .tabletop .prop {display:none}
  .tabletop .machine {left:6%;top:16%;width:73%}
  .tabletop .remote {right:8%;width:18%;bottom:8%}
- .page>.placement {gap:21px}
- .plan-side {width:100%}
- .map {aspect-ratio:1.64}
- .map-instructions {max-width:100%}
  .range-head {gap:.4em;flex-wrap:wrap}
  .range-head h2 {max-width:100%}
  .list-systems {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -465,7 +432,6 @@ dialog .disclosure {margin-top:1.04em}
  #navigation nav a {font-size:.86rem}
  .draft {right:0}
  .type .kit-name {font-size:.94em}
- .map {aspect-ratio:1.5}
  footer nav,.channels,.asides {gap:0 .65em}
  footer nav a,footer button {font-size:.8rem}
 }
@@ -500,8 +466,6 @@ dialog .disclosure {margin-top:1.04em}
 .macro-holder {left:-2%;bottom:3.5%;width:102.7%;transform:rotate(.7deg)}
 .bedroom .inside {width:23%;left:25%;top:16.5%}
 .list-examples .office .desk-set-0 .chair {right:-1%}
-.map .window {text-indent:0;color:transparent}
-.window:after {color:var(--label)}
 #navigation {padding-top:env(safe-area-inset-top,0px)}
 @media(max-width:900px){
  .macro-holder {width:122%;left:-14%;bottom:4%;transform:rotate(.7deg)}
@@ -571,7 +535,6 @@ dialog .disclosure {margin-top:1.04em}
 /* Match small cutouts to the optical limits of the native plates. */
 @media (min-resolution:2.5dppx){
  .kit-body .mini:is(.duct,.cassette){width:min(100%,246px);margin-inline:auto}
- .furniture {max-width:84px;max-height:70px}
 }
 
 
