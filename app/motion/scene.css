@@ -1,0 +1,81 @@
+/* All room & equipment artwork is visible and usable in normal flow by default. */
+.exhibit,.rail,.study-title {display:contents}
+#startup {display:none}
+#startup[aria-busy=true],#startup[data-error] {
+ position:fixed;inset:0;z-index:90;display:grid;align-content:center;
+ justify-items:center;gap:1em;background:var(--studio);color:var(--label);
+ padding:1.6em;text-align:center;font:400 1rem/1.35 Arial,sans-serif;
+}
+#startup svg{width:clamp(72px,8vw,118px);overflow:visible}
+#startup svg path{stroke-width:2.6;stroke-linecap:round}
+#tube{stroke:var(--divider)}
+#pulse{stroke:var(--label)}
+#startup .failure,#startup[data-error] .waiting{display:none}
+#startup[data-error] .failure{display:block}
+#restart{text-decoration:underline;text-underline-offset:.2em}
+body:has(#startup:is([aria-busy=true],[data-error]))>:is(header,main,footer){visibility:hidden}
+@keyframes thread{from{stroke-dashoffset:.37}to{stroke-dashoffset:-.63}}
+@media(prefers-reduced-motion:no-preference){
+ #startup[aria-busy=true]:not([data-error]) #pulse {stroke-dasharray:.37 .63;animation:thread 1.15s ease-in-out infinite}
+}
+/* All material and lettering tracks rest on the same stationary sheet. */
+.exhibit[data-held]{
+ display:block;position:relative;height:calc(var(--view) + var(--travel));
+ margin-top:clamp(30px,3.8vw,72px);overflow-anchor:none;
+}
+.exhibit[data-held]>.rail {
+ position:sticky;top:0;width:100%;height:var(--view);background:var(--paper);
+ display:grid;grid-template-columns:100%;grid-template-rows:100%;
+ align-items:center;isolation:isolate
+}
+.exhibit[data-held]>.rail>section{grid-area:1/1;margin:0;min-width:0}
+.exhibit[data-held]>.rail>[inert]{pointer-events:none}
+.exhibit[data-held] .study-title {display:block}
+.exhibit[data-held] :is(.tabletop,.spread,.type){background:transparent}
+.exhibit[data-held] .spread:before,.exhibit[data-held] .type:before {
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:var(--technical);border-radius:inherit;opacity:var(--material,1)
+}
+.exhibit[data-held] .type {position:relative;isolation:isolate}
+.exhibit[data-held] .type:before {background:var(--tile);opacity:var(--material,0)}
+/* Independent front edge and its registered highlight. */
+.blade{transform-origin:49% 0}
+.blade:after,.macro-holder:after{
+ content:"";position:absolute;pointer-events:none;inset:0;opacity:0
+}
+.blade:after{background:linear-gradient(to bottom,transparent 30%,#1b1917ab);opacity:var(--shade,0);clip-path:polygon(0 0,96% 8%,100% 96%,0 96%)}
+.macro-holder:after{
+ inset:81% auto 5.3% 0;width:14%;
+ background:linear-gradient(112deg,transparent 10%,#ffffff8c 60%,transparent 84%);
+ opacity:var(--gleam,0);transform:translateX(var(--shine,0));mix-blend-mode:screen
+}
+.stage .back-loop img{transform-origin:50% 94%}
+.furniture{pointer-events:none}
+#invitation .relief img {transform-origin:center}
+@media (prefers-reduced-motion:no-preference) {
+ .text-action .i-down,details .i-down {transition:transform 155ms ease-out}
+ .i-go {transition:translate 150ms ease-out}
+ html[data-mouse] button:not(:disabled):hover .i-go,button:not(:disabled):active .i-go {translate:11% -11%}
+ .zone .i-check,.choice .i-check,.unknown input:checked{animation:mark-choice 145ms ease-out}
+ dialog[open]{transition:box-shadow .16s ease-out}
+ [data-extra]:not([hidden]),.asides p:not([hidden]),details[open]>p {animation:unfold .18s ease-out}
+}
+@keyframes mark-choice{from{scale:.76;opacity:.7} to{scale:1;opacity:1}}
+@keyframes unfold{from{clip-path:inset(0 0 93%);opacity:.69}to{clip-path:inset(0);opacity:1}}
+@media print{
+ #startup{display:none!important}
+ .exhibit[data-held],.exhibit[data-held]>.rail{display:contents}
+ .exhibit[data-held] *{opacity:1!important;clip-path:none!important;translate:none!important}
+ .exhibit[data-held] .spread:before,.exhibit[data-held] .type:before{opacity:1}
+}
+
+
+.exhibit[data-held] :is(.spread>span,.item,.study-title,.study-caption>p,.range-head h2){
+ translate:var(--sx,0px) var(--sy,0px)
+}
+
+.tabletop:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 11%,#fff3 26%,transparent 55%);opacity:var(--table-light,0)}
+.exhibit[data-held] .tabletop:after{display:none}
+
+
+

@@ -8,7 +8,7 @@ type Slot={part:Part; sizes:string; layer?:string; early?:boolean; top?:boolean;
 const mobile='(max-width: 700px) ';
 function Photo({part,layer=part,sizes,early,top,ink}:Slot){
  const [w,h]=media[part];
- return <Image alt="" aria-hidden="true" data-layer={layer} src={'/assets/'+part+'.webp'} width={w} height={h}
+ return <Image alt="" aria-hidden="true" data-layer={layer} data-still={top||early?undefined:part} data-master={'/assets/'+part+'.webp'} src={'/assets/'+part+'.webp'} width={w} height={h}
   sizes={sizes} quality={ink?96:88} preload={top} fetchPriority={top?'high':undefined}
   loading={top?undefined:early?'eager':'lazy'} draggable={false}/>;
 }
@@ -100,5 +100,6 @@ export function Fold(){
 export function Furniture({piece,no}:{piece:Piece;no:number}){
  return <span className="furniture" style={{'--rank':no} as CSSProperties} data-object={'position-'+piece}><span data-layer="contact"/><Photo part={('map-'+piece) as Part} sizes="(max-width:700px) min(19vw, 118px), 118px"/></span>
 }
+
 
 

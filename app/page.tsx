@@ -31,7 +31,7 @@ function Study({number,scene,children}:{number:1|2|3;scene:'selection'|'installa
  return <section className={'study study-'+number} id={scene} aria-labelledby={scene+'-heading'}>
   {children}
   <div className="study-caption">
-   <h2 id={scene+'-heading'}><Numeral n={number}/>{title}</h2>
+   <h2 id={scene+'-heading'}><Numeral n={number}/><span className="study-title">{title}</span></h2>
    <p>{text}</p>
    {scene==='service'&&<Control target={{kind:'service'}}>Нужен сервис <Mark name="go"/></Control>}
    {scene==='installation'&&<Note>Пример деталей, не перечень поставки.</Note>}
@@ -180,9 +180,11 @@ export default function Home(){
    <div className="page">
     <Study number={1} scene="selection"><Detail/></Study>
     <Placement/>
+    <div className="exhibit"><div className="page rail">
     <Study number={2} scene="installation"><Spread/></Study>
     <Study number={3} scene="service"><Context/></Study>
     <Systems/>
+    </div></div>
     <Services/>
     <Prices/>
     <Steps/>
@@ -196,4 +198,5 @@ export default function Home(){
   <Foot/>
  </Desk>
 }
+
 
