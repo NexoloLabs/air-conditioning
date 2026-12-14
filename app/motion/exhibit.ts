@@ -1,28 +1,26 @@
 import {all,node,clamp,ease,notice,type Reel} from './tools';
 
-// Native sticky is the only pin. This score is a pure function of document
-// position: even a multi-screen jump paints one final state, without a tween
-// queue, a catch-up period or a second scroll listener on preference changes.
+// The fixed sheet holds only 01, 02 and 03. The catalog belongs to the
+// document below it, not to the timeline, including the expanded catalog.
 export function createReel(host:HTMLElement):Reel{
  const rail=node('.rail',host);
  const plates=all(':scope>section',rail);
- const [build,care,options]=plates;
- const spread=node('.spread',build),table=node('.tabletop',care);
- const left=node('.study-caption',build),right=node('.study-caption',care);
- const head=node('.range-head h2',options),advice=node('.range-head button',options);
- const rangeNotes=all(':scope>.disclosure,:scope>.more',options);
+ const [selection,installation,service]=plates;
+ const detail=node('.detail',selection),macro=node('.macro-holder',detail),blade=node('.blade',macro);
+ const spread=node('.spread',installation),table=node('.tabletop',service);
+ const captions=plates.map(el=>node('.study-caption',el));
  const h=innerHeight;
- const holds=plates.map(el=>clamp(72+.64*el.offsetHeight+Math.min(50,(el.textContent?.length||0)*.14),235,460));
- const [a,b,c]=holds;
+ const [a,b,c]=plates.map(el=>clamp(72+.64*el.offsetHeight+Math.min(50,(el.textContent?.length||0)*.14),235,460));
+ const inspect=clamp(.32*h+.41*detail.offsetWidth,430,715);
  const fold=clamp(.36*h+.28*spread.offsetWidth,415,715);
- const focus=clamp(.35*h+.31*table.offsetWidth,430,730);
- const step=a+fold+b,travel=Math.round(step+focus+c);
- const centers=[a*.48,a+fold+b*.5,step+focus+c*.48];
- // Reclaim the blank part of the full-height sheet, not content height.
+ const step=a+inspect+b,travel=Math.round(step+fold+c);
+ const centers=[a*.48,a+inspect+b*.5,step+fold+c*.48];
+ // Reclaim blank space only. The first and last studies do not collide
+ // with the hero or the naturally flowing systems header on release.
  const margin=(el:HTMLElement,fraction:number)=>Math.round(Math.max(0,h-el.offsetHeight)*.5*fraction);
  const property=(name:string,value:number)=>host.style.setProperty(name,value+'px');
  property('--view',h);property('--travel',travel);
- property('--headroom',margin(build,.77));property('--footroom',margin(options,.50));
+ property('--headroom',margin(selection,.87));property('--footroom',margin(service,.54));
  host.dataset.held='true';
  const w=host.clientWidth;
  let top=0,frame=0,last=NaN;
@@ -35,35 +33,28 @@ export function createReel(host:HTMLElement):Reel{
  }
  const n=(v:number)=>String(Math.round(v*1000)/1000);
  const fade=(el:HTMLElement,v:number)=>set(el,'opacity',n(v));
- const slide=(el:HTMLElement,x:number,y:number)=>{set(el,'--sx',n(x)+'px');set(el,'--sy',n(y)+'px')};
- const size=(el:HTMLElement,v:number)=>set(el,'--match',n(v));
- const mask=(el:HTMLElement,t:number,r:number,b:number,l:number)=>set(el,'clip-path',
-  [t,r,b,l].every(v=>v===0)?'none':'inset('+[t,r,b,l].map(x=>n(x*100)+'%').join(' ')+' round var(--curve))');
+ const slide=(el:HTMLElement,x:number,y=0)=>{set(el,'--sx',n(x)+'px');set(el,'--sy',n(y)+'px')};
+ const mask=(el:HTMLElement,t:number,r:number,bottom:number,l:number)=>set(el,'clip-path',
+  [t,r,bottom,l].every(v=>v===0)?'none':'inset('+[t,r,bottom,l].map(x=>n(x*100)+'%').join(' ')+' round var(--curve))');
  const edge=rail.getBoundingClientRect().left;
+ const sr=spread.getBoundingClientRect(),dr=detail.getBoundingClientRect();
+ const seam=clamp((dr.right-sr.left)/Math.max(1,sr.width),.12,.42);
+ const hinge=sr.left+sr.width*seam;
  const sheets=all(':scope>[data-object]',spread).map(el=>{
-  const box=el.getBoundingClientRect(),at=(box.left+box.width*.5-edge)/w;
-  return {el,at,delta:(.465-at)*w};
+  const box=el.getBoundingClientRect(),mid=box.left+box.width*.5;
+  const at=(mid-edge)/w;
+  return {el,at,delta:(.465-at)*w,from:hinge-mid,rank:Math.min(1,Math.abs(hinge-mid)/sr.width)};
  });
- const room=all(':scope>.item',table);
- const locus=node('.machine',table);
+ const tableR=table.getBoundingClientRect();
+ const clearance=(tableR.right-captions[1].getBoundingClientRect().right-.014*w)/tableR.width;
+ const tabletopStart=clamp(clearance,.38,.72);
+ const room=all(':scope>.item',table),locus=node('.machine',table);
  const props=room.filter(el=>el!==locus).map(el=>({
   el,remote:el.matches('.remote'),up:!el.matches('.remote,.cloth'),right:el.matches('.pouch,.remote')
  }));
- const mini=options.querySelector<HTMLElement>('.mini.wall .inside')||options.querySelector<HTMLElement>('.mini');
- // Measurement must not inherit a previously revealed local-flow offset.
- for(const el of [...room,...all('.mini>.item',options)])el.style.removeProperty('translate');
- const rect=locus.getBoundingClientRect(),dest=mini?.getBoundingClientRect()??rect;
- const match={x:dest.left-rect.left+(dest.width-rect.width)/2,y:dest.top-rect.top+(dest.height-rect.height)/2,
-  scale:clamp(dest.width/Math.max(rect.width,1),.23,.54)};
- const kits=all(':scope>.list-systems>[data-record]',options).map(card=>{
-  const tile=node('.type',card),box=card.getBoundingClientRect();
-  const axis=clamp((box.left-edge)/Math.max(1,w-box.width));
-  const parts=all('.mini>.item',tile).map(el=>({
-   el,lead:el===mini,near:el.matches('.inside,.multi-lower'),top:el.matches('.multi-upper,.cassette')
-  }));
-  return {tile,parts,axis};
- });
- const surface=node('.place',table);
+ // Do not carry offsets from a prior natural-flow state into the pin.
+ for(const el of room)el.style.removeProperty('translate');
+ blade.style.removeProperty('transform');
  const place=()=>clamp((scrollY-top)/travel);
  const claim=(el:HTMLElement,visible:boolean)=>{if(el.inert===visible)el.inert=!visible};
  function seek(){
@@ -71,52 +62,53 @@ export function createReel(host:HTMLElement):Reel{
   const distance=place()*travel;
   if(distance===last)return;
   last=distance;
-  const p=clamp((distance-a)/fold),q=clamp((distance-step)/focus);
-  // 02 → 03: fold the nine elevations onto a common axis. As the right
-  // column clears, 03 can already be read; 02 remains until the desk opens.
-  const out=ease(p,.405,.49),arrive=ease(p,.30,.40);
-  fade(left,1-out);fade(right,arrive*(1-ease(q,.346,.413)));
-  claim(build,p<.41);claim(care,p>=.41&&q<.415);claim(options,q>=.415);
-  const close=ease(p,.055,.5);
-  mask(spread,0,close*.82,0,0);
-  set(spread,'--material',n(1-ease(p,.21,.49)));
-  for(const {el,at,delta} of sheets){
-   const f=ease(p,.025+.075*(1-at),.45+.09*(1-at));
-   slide(el,delta*f*.88,0);
+  const p=clamp((distance-a)/inspect),q=clamp((distance-step)/fold);
+  // 01 → 02: inspect the lip as the blade closes. Draw a seam between
+  // its departing right edge and the mounting pieces, then fan from it.
+  // Keep the text out of the folding surface and visible through the handoff.
+  const approach=ease(p,.02,.35),retreat=ease(p,.05,.442);
+  mask(detail,0,0,0,.98*retreat);
+  fade(detail,1-ease(p,.32,.49));
+  slide(macro,.073*w*approach);
+  set(macro,'--inspect',n(1+.071*approach));
+  set(blade,'--flap',n(1-.68*ease(p,.005,.27)));
+  set(blade,'--flap-shade',n(.45*approach));
+  fade(captions[0],1-ease(p,.35,.455));
+  // The number and its text change ownership together. When 03 becomes
+  // readable the 02 copy leaves in the same frame; neither is a ghost overlay.
+  const tableOwns=q>=.41;
+  fade(captions[1],tableOwns?0:ease(p,.27,.39));
+  fade(captions[2],tableOwns?1:0);
+  claim(selection,p<.385);
+  claim(installation,p>=.385&&!tableOwns);
+  claim(service,tableOwns);
+  // 02 → 03: fold the elevations onto their mounting axis. Keep the
+  // entire incoming tabletop in view, including the remote and unit, even
+  // during a stop in the small preview. Its right support is registered.
+  const startLeft=ease(p,.31,.69),startRight=ease(p,.40,.77);
+  const close=ease(q,.055,.5);
+  mask(spread,0,(1-seam)*(1-startRight)+close*.82,0,seam*(1-startLeft));
+  set(spread,'--material',n(ease(p,.28,.66)*(1-ease(q,.21,.49))));
+  for(const {el,at,delta,from,rank} of sheets){
+   const f=ease(q,.025+.075*(1-at),.45+.09*(1-at));
+   const reveal=ease(p,.325+.20*rank,.69+.16*rank);
+   slide(el,from*(1-reveal)+delta*f*.88);
    set(el,'scale',n(1-.48*f)+' 1');
-   fade(el,1-ease(p,.23+.24*(1-at),.33+.25*(1-at)));
+   fade(el,ease(p,.32+.24*rank,.52+.29*rank)*(1-ease(q,.23+.24*(1-at),.33+.25*(1-at))));
   }
-  const unfurl=ease(p,.32,.78);
-  mask(table,0,0,0,1-unfurl);
-  fade(surface,1-ease(q,.15,.525));
-  const sink=ease(q,.065,.51);
-  mask(surface,.48*sink,.68*sink,.10*sink,0);
+  const opening=ease(q,.26,.409);
+  const unfold=ease(q,.41,.81);
+  fade(table,opening);
+  set(table,'--table-open',n(tabletopStart+(1-tabletopStart)*unfold));
   for(const {el,remote,up,right} of props){
-   const pose=ease(p,remote?.36:.46,remote?.81:.91);
-   const clear=ease(q,remote?.01:.045,remote?.25:.30);
-   const amount=(1-pose)+clear;
-   slide(el,(right?1:-1)*amount*w*(remote?.06:.025),(up?-1:1)*amount*w*(remote?.053:.035));
-   fade(el,pose*(1-clear));
+   const pose=ease(q,remote?.275:.25,remote?.408:.401);
+   slide(el,(right?1:-1)*(1-pose)*w*(remote?.034:.02),(up?-1:1)*(1-pose)*w*(remote?.035:.028));
+   fade(el,pose);
   }
-  // 03 → collection: one macro unit lands in its own miniature. Read the
-  // target from the actual card geometry, never a nominal four-column slot.
-  const settle=1-ease(p,.33,.79),pull=ease(q,.08,.546);
-  slide(locus,w*.14*settle+match.x*pull,w*.018*settle+match.y*pull);
-  size(locus,1-(1-match.scale)*pull);
-  fade(locus,1-ease(q,.47,.54));
-  fade(head,ease(q,.205,.30));fade(advice,ease(q,.378,.451));
-  const credit=ease(q,.382,.461);
-  for(const el of rangeNotes)fade(el,credit);
-  for(const {tile,parts,axis} of kits){
-   const shelf=ease(q,.374+.008*(1-axis),.448+.008*(1-axis));
-   set(tile,'--material',n(shelf));fade(tile,shelf);
-   for(const {el,lead,near,top} of parts){
-    const show=lead?ease(q,.49,.55):ease(q,.35+.025*(1-axis),.46+.039*(1-axis));
-    const k=lead?0:1-ease(q,.38,.665+.11*(1-axis)+(near?.03:0));
-    fade(el,show);
-    slide(el,w*(near?.021:-.017)*k,w*(top?-.020:near?.013:.006)*k);
-   }
-  }
+  const settle=1-ease(q,.26,.408);
+  slide(locus,w*.073*settle,w*.015*settle);
+  // Finish on the original tabletop, not on a resized catalog thumbnail.
+  set(locus,'--table-unit',n(1-.13*settle));
  }
  function queue(){if(!frame)frame=requestAnimationFrame(seek)}
  function refresh(){

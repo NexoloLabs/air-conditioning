@@ -182,12 +182,12 @@ export default function Home(){
   <main>
    <Hero/>
    <div className="page">
-    <Study number={1} scene="selection"><Detail/></Study>
     <div className="exhibit"><div className="page rail">
-    <Study number={2} scene="installation"><Spread/></Study>
-    <Study number={3} scene="service"><Context/></Study>
-    <Systems/>
+     <Study number={1} scene="selection"><Detail/></Study>
+     <Study number={2} scene="installation"><Spread/></Study>
+     <Study number={3} scene="service"><Context/></Study>
     </div></div>
+    <Systems/>
     <Services/>
     <Prices/>
     <div className="handover"><Steps/><Examples/></div>

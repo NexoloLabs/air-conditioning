@@ -10,7 +10,12 @@ export function local(signal:AbortSignal){
   frames.push({el,draw});
  }
  const unit=node('.macro-holder'),blade=node('.blade',unit);
- put(node('.detail'),(p,_w,small)=>{
+ put(node('.detail'),(p,_w,small,pinned)=>{
+  if(pinned){
+   blade.style.removeProperty('transform');
+   unit.style.removeProperty('--gleam');
+   return;
+  }
   const change=ease(p,.055,.46)*(1-ease(p,.58,.96));
   // The seam stays fixed. Only the foreshortened face and its local shade respond.
   blade.style.transform=change<.002?'':'scaleY('+(1-change*(small?.46:.68)).toFixed(4)+')';
@@ -20,11 +25,11 @@ export function local(signal:AbortSignal){
  });
  const strip=node('.spread');
  const parts=all('.spread>span img');
- put(strip,(p,w,small)=>{
+ put(strip,(p,w,small,pinned)=>{
   // Side elevations uncompress about the black cable. Never invent depth by rotating flat parts.
   for(const [i,el] of parts.entries()){
    const axis=(i-5)/5;
-   const mix=ease(p,.055+.09*Math.abs(axis),.45+.16*Math.abs(axis));
+   const mix=pinned?1:ease(p,.055+.09*Math.abs(axis),.45+.16*Math.abs(axis));
    slide(el,-axis*w*(small?.054:.091)*(1-mix));
   }
  });
@@ -44,9 +49,9 @@ export function local(signal:AbortSignal){
  });
  for(const tray of all('.list-systems .mini')){
   const parts=all('.item',tray);
-  put(tray,(p,w,small,pinned)=>{
+  put(tray,(p,w,small)=>{
    for(const [i,el] of parts.entries()){
-    const n=pinned?0:1-ease(p,.055+i*.061,.5+i*.06);
+    const n=1-ease(p,.055+i*.061,.5+i*.06);
     const v=-n*(small?.045:.062)*w*(el.matches('.inside,.multi-upper,.multi-lower')?1.13:.83);
     slide(el,v);
    }
@@ -117,7 +122,7 @@ export function local(signal:AbortSignal){
     }
     pending.delete(f);
    }
-   f.draw(p,w,small,pinned);f.pos=p;
+   f.draw(p,w,small,pinned&&host.contains(f.el));f.pos=p;
   }
  }
  function queue(){if(!frame&&!signal.aborted&&!human())frame=requestAnimationFrame(draw)}

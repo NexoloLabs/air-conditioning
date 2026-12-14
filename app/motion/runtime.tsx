@@ -10,7 +10,7 @@ import {navigate} from './navigation';
 function studio(signal:AbortSignal){
  const host=node('.exhibit');
  const plates=all(':scope>.rail>section',host);
- const after=node('#services');
+ const after=node('#systems');
  const resources=createResources(signal);
  const stageIds=plates.map(el=>el.id);
  const onStage=()=>stageIds.includes(location.hash.slice(1));
@@ -29,7 +29,6 @@ function studio(signal:AbortSignal){
  let cancelOpening=()=>{};
  function eligible(){
   return desktop()&&!keyboard&&!pointerDevice&&innerHeight>=650&&
-   !host.querySelector('.more [aria-expanded=true]')&&
    plates.every(el=>el.offsetHeight+88<innerHeight);
  }
  // A browser may auto-anchor before our next frame. Preserve the last logical
@@ -39,15 +38,15 @@ function studio(signal:AbortSignal){
   if(W!==innerWidth||H!==innerHeight)return;
   const mid=innerHeight*.5;
   if(reel){
-   const rect=host.getBoundingClientRect(),p=reel.place();
-   reading=rect.top>mid||rect.bottom<mid?-1:p<.28?0:p<.70?1:2;
+   const rect=host.getBoundingClientRect();
+   reading=rect.top>mid||rect.bottom<mid?-1:plates.findIndex(el=>!el.inert);
   }else{
    reading=plates.findIndex(el=>{const r=el.getBoundingClientRect();return r.top<=mid&&r.bottom>=mid});
   }
  };
  addEventListener('scroll',remember,{signal,passive:true});
  const signature=()=>[innerWidth,innerHeight,...plates.map(el=>el.offsetHeight)].join(':');
- // Protect the viewport when crossing a breakpoint or opening a long system list.
+ // Keep the active study (or the next flowing section) on a mode change.
  function revise(){
   if(signal.aborted)return;
   const wanted=eligible()&&!!chapter;
@@ -59,7 +58,7 @@ function studio(signal:AbortSignal){
   if(!atTop){
    if(before.bottom<=0)keep=after;
    else if(document.activeElement instanceof HTMLElement&&host.contains(document.activeElement))keep=document.activeElement;
-   else if(reel)keep=plates.find(el=>!el.inert)??plates[reel.place()<.5?0:1];
+   else if(reel)keep=plates.find(el=>!el.inert)??plates[0];
    else keep=plates.find(el=>el.getBoundingClientRect().bottom>=innerHeight*.38)??after;
   }
   const pos=keep?.getBoundingClientRect().top;
@@ -121,10 +120,10 @@ function studio(signal:AbortSignal){
  function naturalForKeyboard(event:KeyboardEvent){
   if(event.key!=='Tab'||keyboard||!desktop()||document.querySelector('dialog[open]'))return;
   const el=document.activeElement;
-  // From the hero the next focusable content is now the service plate.
+  // From the hero or back from Systems, keyboard users need all three studies.
   // Expose the natural reading order before Tab can skip the inert plates,
   // even when the optional desktop timeline is still being prepared.
-  if(el?.closest('.exhibit,#services')||(!event.shiftKey&&el?.closest('#lead,#selection'))){
+  if(el?.closest('.exhibit')||el?.closest(event.shiftKey?'#systems':'#lead')){
    keyboard=true;revise();score.profile();
   }
  }
@@ -136,7 +135,7 @@ function studio(signal:AbortSignal){
   }
  },{signal,capture:true});
  const size=new ResizeObserver(calibrate);
- for(const el of [...plates,node('#lead'),node('#selection')])size.observe(el);
+ for(const el of [...plates,node('#lead')])size.observe(el);
  for(const query of ['(prefers-reduced-motion: reduce)','(hover: hover)','(pointer: fine)','(any-pointer:coarse)','(orientation:portrait)','(forced-colors:active)']){
   matchMedia(query).addEventListener('change',calibrate,{signal});
  }

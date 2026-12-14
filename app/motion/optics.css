@@ -247,7 +247,7 @@
  }
  .spread>span img{transition:filter .25s,transform .33s cubic-bezier(.23,.72,.2,1)}
  .mini .item,.room .bed,.room .desk-set{transform-origin:50% 93%}
- .exhibit[data-held] .tabletop .machine{transform:rotate(-2deg) scale(var(--match,1))}
+ .exhibit[data-held] .tabletop .machine{transform:rotate(-2deg) scale(var(--table-unit,1))}
  html[data-mouse] .detail:hover .macro-holder{scale:1.04}
  html[data-mouse] .spread:hover>span img{transform:translateX(var(--fan,0%))}
  .spread>span:nth-child(1){--fan:-19%}
