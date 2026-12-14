@@ -236,6 +236,10 @@ h1,.letterpress {display:block;position:relative}
 .monitor .cast {inset:92% -12% -3% 15%}
 .monitor .contact {inset:95% 22% -4% 24%}
 .partition {position:absolute;top:6%;bottom:2%;left:53%;width:14%;isolation:isolate}
+/* The transparent pane ends on the floor, along its own perspective edge.
+   Its floor contact travels with the glass rather than the desks. */
+.partition .sill-shadow {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.partition .sill-shadow path {fill:none;stroke:#51504e;stroke-width:2.5px;stroke-linecap:round;opacity:.38;filter:blur(.8px)}
 .partition .glass,.partition [data-layer=reflection] {position:absolute;inset:0;clip-path:polygon(0 13%,100% 0,100% 100%,0 78%)}
 .partition .glass {background:linear-gradient(94deg,rgba(159,174,177,.32),rgba(213,223,227,.14));box-shadow:inset .15vw 0 .2vw #464646,inset -.1vw 0 .22vw #eee}
 .partition [data-layer=edge] {position:absolute;inset:0 0 0 auto;width:3.2%;background:linear-gradient(90deg,#4c5254,#f2f2f2 54%,#858686)}
@@ -269,7 +273,7 @@ footer>.disclosure {grid-area:2/1/3/-1;text-align:center;margin:0}
 footer:has(.asides button[aria-expanded=true])>.disclosure {margin-top:9em}
 /* Reserved native dialog surfaces. No automatic focus on a keyboard field. */
 html:has(dialog[open]) {overflow:hidden}
-dialog {width:min(92vw,650px);color:var(--ink);background:var(--paper);padding:0 clamp(22px,3vw,54px) clamp(22px,3vw,48px);border:0;border-radius:var(--curve);max-height:92dvh;overscroll-behavior:contain}
+dialog {width:min(92vw,650px);color:var(--ink);background:var(--paper);padding:0 clamp(22px,3vw,54px) clamp(22px,3vw,48px);border:0;border-radius:var(--curve);max-height:92dvh;overscroll-behavior:contain;scroll-padding-block:calc(44px + .8em) 1rem}
 dialog::backdrop {background:rgba(21,21,21,.29)}
 #kit-dialog {width:min(92vw,920px)}
 .modal-top {display:flex;position:sticky;top:0;align-items:center;background:var(--paper);padding-top:.6em;z-index:2}

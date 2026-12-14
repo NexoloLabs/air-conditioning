@@ -150,7 +150,10 @@ export function Desk({children}:{children:ReactNode}){
    if(!el.open)el.showModal();
    el.scrollTop=0;
    const control=(destination.current?document.getElementById(destination.current):el.querySelector<HTMLElement>('[data-intro]'));
-   control?.focus();
+   // Focusing the whole intro must not scroll its heading under the
+   // sticky dialog bar in a short viewport. Explicit return targets
+   // still use native focusing so they can be brought into view.
+   control?.focus({preventScroll:!destination.current});
   }else if(el.open){
    el.close();origin.current?.focus({preventScroll:true});
   }

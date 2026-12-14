@@ -14,24 +14,28 @@ function Photo({part,layer=part,sizes,early,top,ink}:Slot){
 /* Registered to the original 1077 × 457 front plate. The rear fins
    stay inside the duct; only the projected chord turns about its hinge. */
 function Outlet(){
+ // Follow the photographed mouth, including the shallow return at the right
+ // end. Keep the clean plate, fins and articulated chord independent.
+ const mouth='M171 438 Q189 418 205 382 Q208 377 215 377 L1017 366 C1014 387 1009 404 1001 412 Q992 418 978 418 L209 438 Z';
  return <svg className="outlet" viewBox="0 0 1077 457" aria-hidden="true" focusable="false">
   <defs>
+   <clipPath id="duct-mouth"><path d={mouth}/></clipPath>
    <linearGradient id="duct-dark" x2="0" y2="1">
-    <stop stopColor="#111"/><stop offset=".65" stopColor="#282727"/><stop offset="1" stopColor="#121111"/>
+    <stop stopColor="#111"/><stop offset=".65" stopColor="#282727"/><stop offset=".96" stopColor="#1f1e1e"/><stop offset="1" stopColor="#3a3938"/>
    </linearGradient>
    <linearGradient id="edge-silver" x2="0" y2="1">
     <stop stopColor="#505050"/><stop offset=".52" stopColor="#979797"/>
-    <stop offset=".84" stopColor="#e1e1e1"/><stop offset=".93" stopColor="#fff"/><stop offset="1" stopColor="#b5b5b5"/>
+    <stop offset=".84" stopColor="#dedede"/><stop offset=".94" stopColor="#f1f0ee"/><stop offset="1" stopColor="#b5b5b5"/>
    </linearGradient>
   </defs>
-  <path data-layer="duct-inset" d="M171 437 Q189 418 205 383 Q207 379 213 379 L1017 367 L1006 412 L204 437 Z" fill="url(#duct-dark)"/>
-  <g stroke="#424242" strokeWidth="5">
-   <path d="M333 378l-1 48 M492 376l-1 45 M699 373l-1 42 M842 371l-1 40"/>
+  <path data-layer="duct-inset" d={mouth} fill="url(#duct-dark)"/>
+  <g data-layer="duct-fins" clipPath="url(#duct-mouth)" stroke="#434242" strokeWidth="5">
+   <path d="M333 376l-1 48 M492 374l-1 45 M699 371l-1 42 M842 369l-1 40"/>
   </g>
   <g transform="translate(195 395) skewY(-1)">
    <g className="vane" data-layer="vent-flap">
     <path d="M0 0 H792 L811 31 L8 41 Z" fill="url(#edge-silver)"/>
-    <path d="M1 0 L9 40 L811 30" stroke="#f4f4f4" strokeWidth="2" fill="none"/>
+    <path d="M9 39 L807 30" stroke="#efeeed" strokeOpacity=".64" strokeWidth="1.2" fill="none"/>
    </g>
   </g>
  </svg>
@@ -116,7 +120,12 @@ export function Room({art}:{art:Case['art']}){
     <Product part="monitor" sizes={mobile+'13vw, 6vw'}/>
     <Product part="chair" sizes={mobile+'20vw, 8vw'}/>
    </div>)}
-   <div className="partition" data-object="partition"><div className="glass" data-layer="glazing"/><span data-layer="edge"/><span data-layer="reflection"/></div>
+   <div className="partition" data-object="partition">
+    <svg className="sill-shadow" data-layer="pane-contact" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+     <path d="M1 78.22L99 99.78" vectorEffect="non-scaling-stroke"/>
+    </svg>
+    <div className="glass" data-layer="glazing"/><span data-layer="edge"/><span data-layer="reflection"/>
+   </div>
   </>}
  </div>
 }

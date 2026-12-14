@@ -182,7 +182,7 @@
   transition:opacity .29s ease,translate .42s ease
  }
  .bedroom .daylight:after{background:linear-gradient(113deg,#fff9,transparent 50%);translate:-9% 0}
- .office .glass:after{background:linear-gradient(101deg,transparent 9%,#fff9 34%,transparent 72%);translate:-24% 0}
+ .office .glass:after{background:linear-gradient(101deg,transparent 11%,rgb(255 255 255 / .26) 33%,transparent 65%);translate:-24% 0}
  .relief:after{background:linear-gradient(117deg,transparent 36%,#ffffff95 45%,transparent 64%);translate:-12% 0}
  html[data-mouse] .bedroom:hover .daylight:after,html[data-mouse] .office:hover .glass:after,
  html[data-mouse] #invitation:hover .relief:after{opacity:1;translate:none}
