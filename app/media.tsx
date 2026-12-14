@@ -11,6 +11,31 @@ function Photo({part,layer=part,sizes,early,top,ink}:Slot){
   sizes={sizes} quality={ink?96:88} preload={top} fetchPriority={top?'high':undefined}
   loading={top?undefined:early?'eager':'lazy'} draggable={false}/>;
 }
+/* Registered to the original 1077 × 457 front plate. The rear fins
+   stay inside the duct; only the projected chord turns about its hinge. */
+function Outlet(){
+ return <svg className="outlet" viewBox="0 0 1077 457" aria-hidden="true" focusable="false">
+  <defs>
+   <linearGradient id="duct-dark" x2="0" y2="1">
+    <stop stopColor="#111"/><stop offset=".65" stopColor="#282727"/><stop offset="1" stopColor="#121111"/>
+   </linearGradient>
+   <linearGradient id="edge-silver" x2="0" y2="1">
+    <stop stopColor="#505050"/><stop offset=".52" stopColor="#979797"/>
+    <stop offset=".84" stopColor="#e1e1e1"/><stop offset=".93" stopColor="#fff"/><stop offset="1" stopColor="#b5b5b5"/>
+   </linearGradient>
+  </defs>
+  <path data-layer="duct-inset" d="M171 437 Q189 418 205 383 Q207 379 213 379 L1017 367 L1006 412 L204 437 Z" fill="url(#duct-dark)"/>
+  <g stroke="#424242" strokeWidth="5">
+   <path d="M333 378l-1 48 M492 376l-1 45 M699 373l-1 42 M842 371l-1 40"/>
+  </g>
+  <g transform="translate(195 395) skewY(-1)">
+   <g className="vane" data-layer="vent-flap">
+    <path d="M0 0 H792 L811 31 L8 41 Z" fill="url(#edge-silver)"/>
+    <path d="M1 0 L9 40 L811 30" stroke="#f4f4f4" strokeWidth="2" fill="none"/>
+   </g>
+  </g>
+ </svg>
+}
 function Product({part,layer,sizes,early,top,design=''}:Slot&{design?:string}){
  return <span data-object={layer||part} className={'item '+part+' '+design}>
   <span data-layer="cast" className="cast"/>
@@ -18,6 +43,7 @@ function Product({part,layer,sizes,early,top,design=''}:Slot&{design?:string}){
   {part.startsWith('outside')&&<><span data-layer="foot-near" className="foot near"/><span data-layer="foot-far" className="foot far"/></>}
   <Photo part={part} sizes={sizes} early={early} top={top}/>
   {layer?.startsWith('lead-')&&<span className="foil" aria-hidden="true"/>}
+  {layer==='lead-unit'&&<Outlet/>}
  </span>
 }
 const leadSizes='(max-width: 700px) 56vw, 33vw';
@@ -27,9 +53,9 @@ export function Lead(){
  return <div className="stage" data-scene="lead" role="img" aria-label="Бухта трубки, наружный и внутренний блоки настенной сплит-системы">
   <span className="cyclorama" data-layer="studio"/>
   <span className="falloff" data-layer="bounce"/>
-  <span className="back-loop" data-object="lead-loop"><Photo part="arch" sizes={loopSizes} top/><span className="foil" aria-hidden="true"/></span>
-  <Product part="outside" layer="lead-condenser" sizes={fanSizes} early/>
-  <Product part="inside" layer="lead-unit" sizes={leadSizes} early/>
+  <span className="plane rear"><span className="back-loop" data-object="lead-loop"><Photo part="arch" sizes={loopSizes} top/><span className="foil" aria-hidden="true"/></span></span>
+  <span className="plane middle"><Product part="outside" layer="lead-condenser" sizes={fanSizes} early/></span>
+  <span className="plane front"><Product part="inside" layer="lead-unit" sizes={leadSizes} early/></span>
  </div>;
 }
 export function ArtTitle({title,kind}:{title:string;kind:'headline'|'close'}){

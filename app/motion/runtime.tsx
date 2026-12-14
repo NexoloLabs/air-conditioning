@@ -21,7 +21,7 @@ function studio(signal:AbortSignal){
   if(id==='steps'&&document.querySelector('.handover[data-stack]'))
    return node('.handover').getBoundingClientRect().top+scrollY-16;
   return reel?.anchor(id);
- });
+ },()=>reel?.refresh());
  const refreshLayers=local(signal);
  const score=compose(signal,()=>pointerDevice||keyboard);
  const refresh=()=>{refreshLayers();score.refresh()};
@@ -82,7 +82,7 @@ function studio(signal:AbortSignal){
   preparing=(async()=>{
    try{
     const [stage,ok]=await Promise.all([import('./exhibit'),resources.scene(host)]);
-    if(signal.aborted||!eligible()||!ok){stage.stopStage();return}
+    if(signal.aborted||!eligible()||!ok){return}
     chapter=stage;revise();
    }catch{
     reel?.dispose();reel=undefined;chapter=undefined;
@@ -178,7 +178,3 @@ export function Motion(){
  },[]);
  return null;
 }
-
-
-
-

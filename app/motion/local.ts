@@ -4,19 +4,16 @@ type Frame={el:HTMLElement;draw:(p:number,w:number,small:boolean,pinned:boolean)
 const pct=(n:number)=>Math.abs(n)<.001?'0%':n.toFixed(2)+'%';
 const light=(el:HTMLElement,name:string,n:number)=>el.style.setProperty(name,n.toFixed(3));
 const slide=(el:HTMLElement,dx:number,dy=0)=>{el.style.translate=Math.abs(dx)+Math.abs(dy)<.003?'':dx.toFixed(2)+'px '+dy.toFixed(2)+'px'};
-const crop=(el:HTMLElement,val:number)=>{el.style.clipPath=val>.998?'':'inset(0 '+pct(100*(1-val))+' 0 0)'};
-
 export function local(signal:AbortSignal){
  const frames:Frame[]=[];
- const firstNumeral=node('#selection .numeral img');
  function put(el:HTMLElement,draw:Frame['draw']){
   frames.push({el,draw});
  }
  const unit=node('.macro-holder'),blade=node('.blade',unit);
  put(node('.detail'),(p,_w,small)=>{
-  const change=ease(p,.15,.57)*(1-ease(p,.67,.95));
+  const change=ease(p,.055,.46)*(1-ease(p,.58,.96));
   // The seam stays fixed. Only the foreshortened face and its local shade respond.
-  blade.style.transform=change<.002?'':'scaleY('+(1-change*(small?.24:.42)).toFixed(4)+')';
+  blade.style.transform=change<.002?'':'scaleY('+(1-change*(small?.46:.68)).toFixed(4)+')';
   light(blade,'--shade',change*.54);
   light(unit,'--gleam',ease(p,.12,.29)*(1-ease(p,.58,.81)));
   unit.style.setProperty('--shine',pct(-90+600*ease(p,.10,.80)));
@@ -31,12 +28,8 @@ export function local(signal:AbortSignal){
    slide(el,-axis*w*(small?.054:.091)*(1-mix));
   }
  });
- for(const el of all('.study .numeral img')){
-  put(el,(p,_w,_small,pinned)=>{
-   if(pinned&&el.closest('#service')){el.style.clipPath='';return}
-   crop(el,ease(p,.035,.43));
-  });
- }
+ // 01–03 are whole pieces of lettering. A scroll stop must never
+ // turn 02 into 0 while the neighbouring heading is already readable.
  const table=node('.tabletop');
  const props=all('.tabletop .item');
  put(table,(p,w,small,pinned)=>{
@@ -64,8 +57,8 @@ export function local(signal:AbortSignal){
   if(room.classList.contains('bedroom')){
    const bed=node('.bed',room);
    put(room,(p,w,small)=>{
-    const view=1-ease(p,.12,.86);
-    slide(bed,w*(small?.017:.031)*view);
+    const view=1-ease(p,.10,.77);
+    slide(bed,w*(small?.029:.046)*view);
     slide(daylight,-w*.026*view);
    });
   }else{
@@ -75,7 +68,7 @@ export function local(signal:AbortSignal){
     const n=1-ease(p,.1,.76);
     slide(near,-w*n*(small?.013:.023));
     slide(far,-w*n*(small?.008:.015));
-    slide(glass,-w*(1-ease(p,.19,.85))*(small?.021:.045));
+    slide(glass,-w*(1-ease(p,.19,.85))*(small?.028:.058));
     const highlight=1-ease(p,.32,.94);
     reflection.style.backgroundPosition=highlight>.001?pct(100*highlight)+' 50%':'';
     reflection.style.backgroundSize=highlight>.001?pct(100+highlight*40)+' 100%':'';
@@ -85,12 +78,16 @@ export function local(signal:AbortSignal){
  const ridge=node('.relief img');
  put(node('#invitation'),(p,w,small)=>{
   const k=ease(p,.02,.66);
-  slide(ridge,w*(small?.037:.054)*(k-1));
+  slide(ridge,w*(small?.058:.087)*(k-1));
   ridge.style.filter=k>.005&&k<.99?'brightness('+(1+.056*Math.sin(k*Math.PI)).toFixed(3)+')':'';
  });
  let frame=0;
  const host=node('.exhibit');
- const observe=new IntersectionObserver(()=>queue(),{rootMargin:'18% 0px'});
+ const visible=new Set<Element>();
+ const observe=new IntersectionObserver(entries=>{
+  for(const entry of entries){if(entry.isIntersecting)visible.add(entry.target);else visible.delete(entry.target)}
+  queue();
+ },{rootMargin:'18% 0px'});
  frames.forEach(f=>observe.observe(f.el));
  const pending=new Set<Frame>();
  function clear(){
@@ -102,14 +99,12 @@ export function local(signal:AbortSignal){
   if(signal.aborted||human()||paused())return;
   const h=innerHeight,small=!desktop(),pinned=!!host.dataset.held;
   const work=frames.flatMap(f=>{
+   if(!visible.has(f.el)&&f.pos!==undefined)return [];
    const r=f.el.getBoundingClientRect();
    if(r.width===0||r.top>h*1.14||r.bottom<-.12*h)return [];
    const extent=Math.min(r.height,h*.7);
    const usable=clamp(h*.61+extent*.17,extent*.87,h*.87);
-   // A tall viewport can reveal 01 at rest. Do not freeze half a glyph
-   // at the initial fold; retain its independent departing stroke.
-   const printed=f.el===firstNumeral&&r.top+scrollY<h-1;
-   const p=printed?1:clamp((h-r.top-Math.min(h*.10,extent*.17))/usable);
+   const p=clamp((h-r.top-Math.min(h*.10,extent*.17))/usable);
    if(p===f.pos&&!pending.has(f))return [];
    return [{f,p,w:r.width}];
   });
@@ -138,5 +133,3 @@ export function local(signal:AbortSignal){
  signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);decoded.disconnect();observe.disconnect();clear();},{once:true});
  return refresh;
 }
-
-

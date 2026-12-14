@@ -49,6 +49,10 @@ export function createResources(signal:AbortSignal){
  function prepare(img:HTMLImageElement):Promise<boolean>{
   const url=img.currentSrc||img.src, old=active.get(img);
   if(old&&old.url===url)return old.job;
+  // A second observation sees the replacement URL. It is not a new
+  // full-resolution candidate, and in particular a poster cannot arm a pin.
+  if(img.dataset.sourceRetry&&img.complete&&img.naturalWidth&&img.currentSrc===img.src&&
+     (img.dataset.painted==='master'||img.dataset.painted==='still'))return Promise.resolve(true);
   const id='image:'+url;state(id,'loading');
   const job=(async()=>{
    try{
@@ -159,4 +163,3 @@ export function createResources(signal:AbortSignal){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cover.hidden)open()},{signal});
  return {first:()=>limit(first(),14600),watch,open,fail,scene};
 }
-

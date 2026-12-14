@@ -1,29 +1,14 @@
 import {all,node,clamp,ease,human,desktop,paused} from './tools';
 
 type Cue={element:HTMLElement;code:string;y:number;height:number;rank:number;last:number};
+// Text, captions and amounts are deliberately not scroll tracks.
 const groups:[string,string][]=[
- ['#navigation nav a,#navigation .draft','mast'],
- ['#lead','handoff'],['footer','colophon'],
- ['#lead h1','type'],
- ['#lead .lead-copy p,#lead>.disclosure','subhead'],
- ['.stage .falloff','bounce'],
- ['.stage .cyclorama','studio'],
- ['.study-title,.range-head h2,#services h2,#prices h2,#steps h2,#examples h2,#reviews h2,#questions h2,#contacts h2','head'],
- ['.study-caption>p:not(.disclosure),.detail-text,.list-steps p,.asides p,.list-questions details>p','copy'],
- ['main .disclosure:not(#lead *),footer .disclosure','legend'],
- ['.detail,.spread,.tabletop','frame'],
- ['.study .numeral img','folio'],
- ['.type','plinth'],['.kit-name','name'],['.kit-price','amount'],['.type .mark','legend'],
- ['.line,.list-questions summary','rule'],
- ['.line>span,.list-questions summary>span','row'],
- ['.ledger dt,#contacts dt','label'],['.ledger dd,#contacts dd','amount'],
- ['.ledger .total','total'],
- ['.list-steps h3','step'],['.list-examples h3','room-name'],
- ['.bedroom,.office','room'],['.bedroom>.inside','wall'],
- ['.room>img','interior'],['.office .daylight','glazing'],
- ['.list-reviews blockquote','voice'],
- ['#invitation','band'],['.close-copy h2','press'],['.close-copy p','copy'],
- ['main .text-action,main .capsule,footer a,footer button','action']
+ ['#navigation','mast'],['#lead','handoff'],['footer','colophon'],
+ ['.stage .falloff','bounce'],['.stage .cyclorama','studio'],
+ ['.detail,.spread,.tabletop','frame'],['.type','plinth'],
+ ['.line,.list-questions summary','rule'],['.ledger .total','total'],
+ ['.bedroom,.office','room'],['.list-reviews blockquote','voice'],
+ ['#invitation','band'],['main .text-action,main .capsule,footer a,footer button','action']
 ];
 /**
  * A cue is indexed on the actual, untransformed document axis. Horizontal
@@ -31,7 +16,7 @@ const groups:[string,string][]=[
  * Do not read layout in the scroll writer, or count time since intersection.
  */
 export function compose(signal:AbortSignal,suspended:()=>boolean){
- const lead=node('#lead'),stage=node('.stage'),lamp=node('.studio-pause');
+ const stage=node('.stage'),lamp=node('.studio-pause');
  const pause=node<HTMLInputElement>('input',lamp);
  const cross=node('.handover'),steps=node('#steps'),rooms=node('#examples');
  const exhibit=node('.exhibit'),modal=node<HTMLDialogElement>('dialog');
@@ -49,7 +34,7 @@ export function compose(signal:AbortSignal,suspended:()=>boolean){
   delete root.dataset.composed;
   delete cross.dataset.stack;
   cross.style.removeProperty('--rest');
-  steps.style.removeProperty('--cover');
+  cross.style.removeProperty('--sweep');
   lastEdge=NaN;
  }
  function ambient(){
@@ -128,10 +113,10 @@ export function compose(signal:AbortSignal,suspended:()=>boolean){
   if(!cues.length)return;
   const y=scrollY,h=height;
   const focused=document.activeElement;
-  const overlap=boxed?ease(y,seam+fold-paper,seam+fold):0;
+  const overlap=boxed?ease(y,seam+fold-paper-45,seam+fold+140):0;
   if(overlap!==lastEdge){
-   if(overlap)steps.style.setProperty('--cover',overlap.toFixed(3));
-   else steps.style.removeProperty('--cover');
+   if(overlap&&overlap<1)cross.style.setProperty('--sweep',Math.sin(overlap*Math.PI).toFixed(3));
+   else cross.style.removeProperty('--sweep');
    lastEdge=overlap;
   }
   for(const c of cues){
@@ -140,18 +125,23 @@ export function compose(signal:AbortSignal,suspended:()=>boolean){
    const extent=Math.min(c.height,h*.55);
    const still=element.contains(focused)&&focused?.matches(':focus-visible');
    const south=h-(c.y-y);
-   const span=Math.min(h*(small?.24:.29)+extent*.22,h*.46);
+   const span=code==='rule'?Math.min(extent*2.35,h*.23):
+    code==='total'?Math.min(135,h*.23):
+    code==='band'?Math.min(h*.50,extent*1.6):
+    code==='voice'?Math.min(h*.36,extent*1.75):
+    code==='room'||code==='frame'?Math.min(h*.46,extent*.87):
+    Math.min(h*(small?.18:.22)+extent*.20,h*.38);
    const origin=c.y-h;
    const length=Math.max(1,Math.min(span,end-origin));
-   const phase=rank*.031+(code==='copy'||code==='amount'?.075:0);
+   const phase=rank*.043+(code==='rule'?.06:0);
    let ink=0;
    if(code==='handoff'){
     // The local reflection reaches the outlet just as the real close-up
     // becomes legible. The lamp's animation and the mouse retain their clocks.
-    ink=ease(y,c.y+c.height-h*.99,c.y+c.height-h*.44);
+    ink=ease(y,Math.max(0,c.y+c.height-h*.91),Math.max(c.height*.52,c.y+c.height-h*.37));
    }else if(!still&&!isPageTop&&south<length){
     ink=ease(south,length*phase,length)-1;
-   }else if(!still&&c.y+extent-y<h*.22){
+   }else if(!still&&['mast','bounce','studio'].includes(code)&&c.y+extent-y<h*.22){
     ink=ease(y,c.y+extent-h*.22,c.y+extent+h*.015);
    }
    if(c.last===ink)continue;
@@ -174,12 +164,12 @@ export function compose(signal:AbortSignal,suspended:()=>boolean){
    subtree:true,childList:true,attributes:true,attributeFilter:['aria-expanded','data-held','open','hidden','data-painted']
   });
   for(const el of foils)el.previousElementSibling?.addEventListener('load',skins,{signal});
-  observe.observe(lead);
+  observe.observe(stage);
   pause.addEventListener('change',ambient,{signal});
   addEventListener('scroll',queue,{signal,passive:true});
   addEventListener('hashchange',refresh,{signal});
   addEventListener('pagehide',()=>{visible=false;ambient()},{signal});
-  addEventListener('pageshow',()=>{const r=lead.getBoundingClientRect();visible=r.top<innerHeight&&r.bottom>0;profile()},{signal});
+  addEventListener('pageshow',()=>{const r=stage.getBoundingClientRect();visible=r.top<innerHeight&&r.bottom>0;profile()},{signal});
   document.addEventListener('visibilitychange',()=>{ambient();refresh()},{signal});
   for(const name of ['focusin','focusout'])document.addEventListener(name,refresh,{signal});
   profile();

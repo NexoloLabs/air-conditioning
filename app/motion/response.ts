@@ -42,20 +42,20 @@ export function opening(signal:AbortSignal){
  late(node('.back-loop'),wide?2.8:1,.54,0,wide?430:255);
  // Do not wait for the machinery before presenting the actual offer.
  late(node('.headline'),wide?-1.35:-.55,.91,0,wide?370:215);
- late(node('.lead-copy p'),wide?1.18:.45,.84,36,wide?341:200);
- late(node('#navigation nav'),wide?-.4:0,.89,0,wide?290:168);
+ late(node('.lead-copy p'),0,.92,0,wide?260:180);
+ late(node('#navigation nav'),0,.93,0,wide?235:168);
  late(node('.stage .outside'),wide?-4.6:-1.9,.8,wide?52:22,wide?470:258);
  late(node('.stage .inside'),wide?6.2:2.6,.89,wide?90:42,wide?535:280);
  notice('arrival');
  return settle;
 }
 export function pointer(signal:AbortSignal){
- const loop=node('.back-loop'),body=node('img',loop),foil=node('.foil',loop),root=document.documentElement;
+ const stage=node('.stage'),root=document.documentElement;
  let x=0,y=0,u=0,v=0,stamp=0,frame=0;
  function stop(){
   delete root.dataset.mouse;
   x=y=u=v=stamp=0;cancelAnimationFrame(frame);frame=0;
-  body.style.transform=foil.style.transform='';
+  stage.style.removeProperty('--sight');stage.style.removeProperty('--lift');
  }
  function draw(time:number){
   frame=0;
@@ -66,7 +66,7 @@ export function pointer(signal:AbortSignal){
   x+=(u-x)*k;y+=(v-y)*k;
   if(Math.abs(x-u)+Math.abs(y-v)<.025){x=u;y=v;stamp=0}
   else frame=requestAnimationFrame(draw);
-  body.style.transform=foil.style.transform=x||y?'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) rotate('+(.15*x).toFixed(3)+'deg)':'';
+  stage.style.setProperty('--sight',x.toFixed(3));stage.style.setProperty('--lift',y.toFixed(3));
  }
  function wake(){if(!frame&&(x!==u||y!==v))frame=requestAnimationFrame(draw)}
  function release(){u=v=0;wake()}
@@ -75,12 +75,13 @@ export function pointer(signal:AbortSignal){
   // A modal freezes the background optics, not the controls in its own scrollport.
   if(paused()){stop();root.dataset.mouse='true';return}
   root.dataset.mouse='true';
-  const box=loop.getBoundingClientRect();
+  if(!stage.hasAttribute('data-ambient')){release();return}
+  const box=stage.getBoundingClientRect();
   if(box.bottom<=0||box.top>=innerHeight){release();return}
-  const s=box.width,dx=box.left+s*.5-e.clientX,dy=box.top+box.height*.38-e.clientY;
-  const distance=Math.hypot(dx,dy),scale=clamp((distance/s-.02)/.12);
-  const falloff=scale*clamp(1.13-distance/(s*.96))**2/Math.max(distance,1);
-  u=dx*falloff*s*.032;v=dy*falloff*s*.011;wake();
+  const dx=(box.left+box.width*.50-e.clientX)/box.width;
+  const dy=(box.top+box.height*.48-e.clientY)/box.height;
+  const falloff=1-clamp((Math.hypot(dx,dy)-.35)/.48);
+  u=Math.tanh(5.2*dx)*falloff;v=Math.tanh(4*dy)*falloff;wake();
  }
  document.addEventListener('pointermove',move,{passive:true,signal});
  document.documentElement.addEventListener('pointerleave',release,{signal});
@@ -90,4 +91,3 @@ export function pointer(signal:AbortSignal){
  document.addEventListener('pointerdown',release,{signal});
  signal.addEventListener('abort',stop,{once:true});
 }
-

@@ -1,5 +1,5 @@
 import {clamp,human,node} from './tools';
-export function navigate(signal:AbortSignal,position:(id:string)=>number|undefined){
+export function navigate(signal:AbortSignal,position:(id:string)=>number|undefined,arrive:()=>void){
  let frame=0,generation=0;
  const stop=()=>{generation++;cancelAnimationFrame(frame);frame=0};
  function move(id:string,animated:boolean,focus:boolean){
@@ -19,6 +19,9 @@ export function navigate(signal:AbortSignal,position:(id:string)=>number|undefin
    scrollTo({top:from+(distance()-from)*eased,behavior:'instant'});
    if(t<1){frame=requestAnimationFrame(step);return}
    frame=0;
+   // The UA may coalesce restoration and our move to the same y. Commit
+   // the active plate now, so a hidden predecessor never takes the focus.
+   arrive();
    if(focus){
     if(!el.hasAttribute('tabindex')){
      el.setAttribute('tabindex','-1');
@@ -50,5 +53,3 @@ export function navigate(signal:AbortSignal,position:(id:string)=>number|undefin
  signal.addEventListener('abort',stop,{once:true});
  return {direct:()=>move(location.hash.slice(1),false,false),stop};
 }
-
-

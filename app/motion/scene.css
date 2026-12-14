@@ -21,16 +21,21 @@ body:has(#startup:is([aria-busy=true],[data-error]))>:is(header,main,footer){vis
 /* All material and lettering tracks rest on the same stationary sheet. */
 .exhibit[data-held]{
  display:block;position:relative;height:calc(var(--view) + var(--travel));
- margin-top:clamp(30px,3.8vw,72px);overflow-anchor:none;
+ margin-top:calc(clamp(30px,3.8vw,72px) - var(--headroom));margin-bottom:calc(-1 * var(--footroom));overflow-anchor:none;
 }
 .exhibit[data-held]>.rail {
- position:sticky;top:0;width:100%;height:var(--view);background:var(--paper);
+ position:sticky;top:0;width:100%;height:var(--view);background:transparent;
  display:grid;grid-template-columns:100%;grid-template-rows:100%;
  align-items:center;isolation:isolate
 }
 .exhibit[data-held]>.rail>section{grid-area:1/1;margin:0;min-width:0}
+.exhibit[data-held]{pointer-events:none}
+.exhibit[data-held]>.rail>section:not([inert]){pointer-events:auto}
 .exhibit[data-held]>.rail>[inert]{pointer-events:none}
 .exhibit[data-held] .study-title {display:block}
+/* Keep the matched foreground unit in front of its arriving plinth until
+   the miniature has taken the load; the inactive plate is inert. */
+.exhibit[data-held] #service{z-index:1}
 .exhibit[data-held] :is(.tabletop,.spread,.type){background:transparent}
 .exhibit[data-held] .spread:before,.exhibit[data-held] .type:before {
  content:"";position:absolute;inset:0;z-index:-1;
@@ -75,6 +80,3 @@ body:has(#startup:is([aria-busy=true],[data-error]))>:is(header,main,footer){vis
 
 .tabletop:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 11%,#fff3 26%,transparent 55%);opacity:var(--table-light,0)}
 .exhibit[data-held] .tabletop:after{display:none}
-
-
-

@@ -24,7 +24,7 @@ function Hero(){
   </div>
   <Lead/>
   <label className="studio-pause" hidden>
-   <input type="checkbox" aria-label="Приостановить подсветку оборудования"/>
+   <input type="checkbox" aria-label="Приостановить движение и подсветку оборудования"/>
    <svg viewBox="0 0 24 24" aria-hidden="true"><path className="pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path className="resume" d="M6 4l13 8-13 8z"/></svg>
   </label>
   <Note>Комплект показан для примера.</Note>

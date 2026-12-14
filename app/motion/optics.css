@@ -3,15 +3,29 @@
 .handover{display:flow-root;margin-top:var(--step)}
 .handover #examples{margin-top:var(--step)}
 .handover[data-stack]{isolation:isolate}
-.handover[data-stack] #steps{position:sticky;top:var(--rest);opacity:calc(1 - .36 * var(--cover,0))}
-.handover[data-stack] #examples{position:relative;background:var(--paper);z-index:1}
-.handover[data-stack] #examples:after{
- content:"";position:absolute;inset:0 -3vw;background:var(--paper);pointer-events:none;z-index:-1
+/* The photos, rather than a fading white rectangle, actually cross the
+   short checklist. Keep the title on its own paper and stagger the glass. */
+.handover[data-stack] #steps{position:sticky;top:var(--rest)}
+.handover[data-stack] #examples{position:relative;z-index:1}
+.handover[data-stack] #examples h2{width:56%;position:relative}
+.handover[data-stack] #examples h2:before{
+ content:"";position:absolute;inset:-.98em -.6em -1.15em -4vw;pointer-events:none;z-index:-1;
+ background:linear-gradient(to bottom,transparent,var(--paper) .69em,var(--paper))
 }
-.handover[data-stack] #examples:before{
- content:"";position:absolute;inset:auto -3vw 100%;height:min(3.9vw,66px);
- background:linear-gradient(transparent,var(--paper) 58%);pointer-events:none
+.handover[data-stack] .list-examples{background:var(--paper);position:relative}
+.handover[data-stack] .list-examples:before{
+ content:"";position:absolute;inset:0 -4vw -1px;background:var(--paper);pointer-events:none;z-index:-1
 }
+.handover[data-stack] .list-examples>div{position:relative}
+.handover[data-stack] .list-examples>div:nth-child(2):before{
+ content:"";position:absolute;inset:-.94em -4vw 0 -2.3vw;z-index:-1;
+ transform:translateY(calc(-2.22em * var(--sweep,0)));pointer-events:none;
+ background:linear-gradient(to bottom,transparent,var(--paper) .88em,var(--paper))
+}
+.handover[data-stack] .list-examples>div:nth-child(2) .room{
+ transform:translateY(calc(-2.22em * var(--sweep,0)))
+}
+.handover[data-stack] .room{box-shadow:0 calc(-.6em * var(--sweep,0)) 1.8em rgb(48 45 42 / calc(.085 * var(--sweep,0)))}
 .studio-pause{
  position:absolute;bottom:1.5%;right:max(1.3rem,calc((100vw - 1630px)/2));
  display:grid;place-items:center;min-height:44px;width:44px;z-index:2;
@@ -40,23 +54,23 @@
 }
 .stage .inside .foil:after{
  background:linear-gradient(106deg,transparent 23%,#fff5 35%,#fff9 44%,#fff4 53%,transparent 66%);
- clip-path:polygon(5% 0,100% 0,100% 80%,5% 84%);
+ mask-image:linear-gradient(to bottom,#000 38%,transparent 79%);
  animation:brushed 6.4s ease-in-out infinite paused
 }
 .stage .outside .foil:after{
  background:linear-gradient(101deg,transparent 55%,#fff9 72%,transparent 88%);
- clip-path:polygon(0 4%,100% 0,100% 16%,0 11%);
+ mask-image:linear-gradient(to bottom,#000,transparent 19%);
  animation:gasket 6.4s ease-in-out infinite paused
 }
 .stage[data-live=true] .foil:after{animation-play-state:running}
 @keyframes turning{
  0%{opacity:0;transform:translate(-23%,135%)}
- 6%{opacity:.9;transform:translate(-13%,74%)}
- 13%{opacity:1;transform:translate(31%,6%)}
- 20%{opacity:1;transform:translate(98%,-26%)}
- 27%{opacity:1;transform:translate(165%,-8%)}
- 34%{opacity:1;transform:translate(213%,45%)}
- 42%{opacity:.91;transform:translate(233%,126%)}
+ 6%{opacity:.48;transform:translate(-13%,74%)}
+ 13%{opacity:.56;transform:translate(31%,6%)}
+ 20%{opacity:.56;transform:translate(98%,-26%)}
+ 27%{opacity:.56;transform:translate(165%,-8%)}
+ 34%{opacity:.56;transform:translate(213%,45%)}
+ 42%{opacity:.44;transform:translate(233%,126%)}
  49%,100%{opacity:0;transform:translate(224%,187%)}
 }
 @keyframes gasket{
@@ -75,100 +89,69 @@
  .stage .outside .foil:after{animation:none}
 }
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
- /* Settle to the unchanged reading pose. Incoming and departing sides
-    are sampled from document position, never a delayed CSS transition. */
+ /* Readable copy has no scroll transform. Physical thresholds, rather than
+    coordinates of every line of text, carry the transfer of attention. */
  html[data-composed] .study-title{display:block}
- [data-cue]{--ink:0;--enter:max(0,calc(-1 * var(--ink)));--exit:max(0,var(--ink));--edge:max(var(--exit),var(--enter));--span:clamp(12px,1.53vw,26px)}
+ [data-cue]{--ink:0;--enter:max(0,calc(-1 * var(--ink)));--exit:max(0,var(--ink));--edge:max(var(--exit),var(--enter))}
  #lead[data-cue=handoff]{--join:var(--ink);background:color-mix(in srgb,var(--studio),var(--paper) calc(86% * var(--exit)))}
  [data-cue=handoff] .inside .foil:before{
   opacity:calc(1 - max(calc(1 - 2 * var(--join)),calc(2 * var(--join) - 1)));
   background:linear-gradient(98deg,transparent 11%,#fff9 39%,transparent 72%);
-  translate:calc(90% - var(--join) * 157%) 0;clip-path:polygon(2% 67%,100% 58%,100% 95%,2% 98%)
+  translate:calc(90% - var(--join) * 157%) 0;mask-image:linear-gradient(transparent 46%,#000 68%,transparent 84%)
  }
- [data-cue=colophon]{box-shadow:inset 0 1px 0 rgb(68 68 68 / calc(.15 * var(--edge)))}
- [data-cue=colophon] .channels{color:color-mix(in srgb,var(--label),var(--action) calc(75% * var(--edge)))}
- [data-cue=colophon] .channels .i-chat{rotate:calc(-10deg * var(--edge))}
- [data-cue=mast]{opacity:calc(1 - .19 * var(--exit));text-underline-offset:.2em}
- [data-cue=type]{translate:calc(-1 * var(--span) * var(--exit)) 0;opacity:calc(1 - .18 * var(--exit))}
- [data-cue=subhead]{translate:calc(-.55 * var(--span) * var(--exit)) 0}
+ [data-cue=mast]{position:relative}
+ [data-cue=mast]:after{content:"";position:absolute;inset:auto 0 0;height:1px;pointer-events:none;background:var(--divider);scale:calc(1 - var(--exit)) 1}
+ [data-cue=colophon]:before{
+  content:"";position:absolute;inset:0 0 auto;height:1px;
+  pointer-events:none;background:var(--divider);opacity:calc(2 * var(--enter));scale:calc(1 - var(--enter)) 1
+ }
+ [data-cue=colophon] .channels .i-chat{rotate:calc(-15deg * var(--enter))}
  [data-cue=bounce]{scale:calc(1 - .12 * var(--exit)) 1}
  [data-cue=studio]{opacity:calc(1 - .67 * var(--exit))}
- [data-cue=head]{
-  translate:calc(var(--span) * var(--ink) * -.84) 0;
-  opacity:calc(1 - .3 * var(--enter) - .18 * var(--exit));
-  transform-origin:left center;scale:calc(1 - .025 * var(--edge)) 1
- }
- #prices [data-cue=head],#examples [data-cue=head]{translate:calc(var(--span) * var(--ink)) 0}
- /* Keep muted captions and fixture notices above 4.5:1 even at the edge.
-    Their lateral travel and type compression carry the main gesture. */
- [data-cue=copy],[data-cue=legend]{
-  translate:calc(var(--span) * var(--ink) * .54) 0;
-  opacity:calc(1 - .022 * var(--enter) - .016 * var(--exit))
- }
- [data-cue=legend]{translate:calc(var(--span) * var(--ink) * -.39) 0;opacity:calc(1 - .02 * var(--edge))}
- [data-cue=frame]{clip-path:inset(0 calc(10% * var(--enter)) 0 calc(4% * var(--exit)) round var(--curve))}
- .tabletop[data-cue=frame]{clip-path:inset(0 calc(4% * var(--exit)) 0 calc(11% * var(--enter)) round var(--curve))}
- /* The tablet can show 01 on arrival: a reading hold must have an onward
-    stroke even when the ordinary entry mask has already opened. */
- [data-cue=folio]{opacity:calc(1 - .41 * var(--exit));scale:calc(1 - .1 * var(--exit)) 1;transform-origin:left}
- /* The supply wire is the fixed registration point for the exploded view.
-    Keep its location, but carry the light onto its sheath in free flow. */
- .spread[data-cue=frame] .wire img{filter:brightness(calc(1 + .35 * var(--edge)))}
- [data-cue=plinth]{box-shadow:inset 0 0 0 calc(1px * var(--edge)) #dededd}
- .study-title[data-cue=head]{translate:none;scale:calc(1 - .061 * var(--edge)) 1;transform-origin:left}
- .type :is([data-cue=name],[data-cue=amount],[data-cue=legend]){
-  translate:none;scale:calc(1 - .072 * var(--edge)) 1;transform-origin:center
- }
- .type [data-cue=name]{transform-origin:left;opacity:calc(1 - .19 * var(--edge))}
- .type [data-cue=amount]{transform-origin:right}
- [data-cue=label]{scale:calc(1 - .054 * var(--edge)) 1;transform-origin:left;opacity:calc(1 - .02 * var(--edge))}
- [data-cue=amount]{
-  scale:calc(1 - .065 * var(--edge)) 1;transform-origin:right;
-  opacity:calc(1 - .18 * var(--edge));font-variant-numeric:tabular-nums
- }
- [data-cue=total]{border-color:color-mix(in srgb,var(--line),transparent calc(72% * var(--edge)))}
+ .detail[data-cue=frame]{clip-path:inset(0 calc(17% * var(--enter)) 0 0 round var(--curve))}
+ .tabletop[data-cue=frame] .place{opacity:calc(1 - .64 * var(--enter))}
+ .spread[data-cue=frame] .wire img{filter:brightness(calc(1 + .35 * var(--enter)))}
+ [data-cue=plinth]{background:color-mix(in srgb,var(--tile),var(--paper) calc(95% * var(--enter)))}
  [data-cue=rule]{position:relative;border-color:transparent}
  [data-cue=rule]:before{
   content:"";position:absolute;inset:auto 0 -1px;height:1px;
   pointer-events:none;background:var(--divider);transform-origin:left;
-  scale:calc(1 - .82 * var(--enter) - .42 * var(--exit)) 1
+  scale:calc(1 - var(--enter)) 1
  }
  .list-questions [data-cue=rule]:before{transform-origin:right}
- [data-cue=row]{translate:calc(-.64 * var(--span) * var(--ink)) 0;opacity:calc(1 - .21 * var(--edge))}
- [data-cue=row]:has(.mark){opacity:calc(1 - .02 * var(--edge))}
- .list-questions [data-cue=row]{translate:calc(.38 * var(--span) * var(--ink)) 0}
- [data-cue=step]{translate:calc(-1 * var(--span) * var(--ink)) 0;opacity:calc(1 - .33 * var(--edge))}
- .list-steps li:nth-child(3n+2) [data-cue=step]{translate:calc(.72 * var(--span) * var(--ink)) 0}
- [data-cue=room]{clip-path:inset(calc(14% * var(--enter)) 0 0 calc(5% * var(--exit)) round var(--curve))}
- .office[data-cue=room]{clip-path:inset(0 0 calc(10% * var(--exit)) calc(20% * var(--enter)) round var(--curve))}
- [data-cue=interior]{opacity:calc(1 - .18 * var(--edge))}
- [data-cue=wall]{translate:calc(.34 * var(--span) * var(--ink)) 0}
- [data-cue=glazing]{opacity:calc(1 - .93 * var(--edge))}
- [data-cue=room-name]{translate:calc(-.6 * var(--span) * var(--ink)) 0;opacity:calc(1 - .22 * var(--edge))}
- .list-reviews [data-cue=voice]::first-letter{color:color-mix(in srgb,currentColor,var(--line) calc(74% * var(--edge)))}
- [data-cue=voice]{transform-origin:left center;scale:calc(1 - .043 * var(--edge)) 1;translate:calc(1.2 * var(--span) * var(--ink)) 0}
- .list-reviews>div:nth-child(even) [data-cue=voice]{transform-origin:right;translate:calc(-1 * var(--span) * var(--ink)) 0}
- #invitation[data-cue=band]{background:color-mix(in srgb,var(--band),var(--paper) calc(56% * var(--edge)))}
- [data-cue=press]{translate:calc(-1 * var(--ink) * var(--span)) 0;opacity:calc(1 - .33 * var(--edge))}
- [data-cue=action]{opacity:calc(1 - .21 * var(--edge))}
- [data-cue=action] .icon,[data-cue=rule] .icon{scale:calc(1 - .32 * var(--edge))}
- [data-cue=action]:is(.capsule) [data-layer=cap-shadow]{opacity:calc(1 - .65 * var(--edge))}
- [data-cue]:focus-visible,[data-cue]:focus-within{opacity:1}
- [data-cue=rule]:is(:focus-within,:active) [data-cue=row]{translate:none;opacity:1}
- .field:focus-within,.unknown:focus-within,.choice:focus-within{color:var(--selected)}
- .kit-body .mini,.modal-intro :is(h2,p,.sum,.issue,.selections,.previous,.task-full){animation:weight-in .23s ease-out}
- dialog[open] .modal-intro :is(.field,.unknown,.choice,.text-action){animation:align-field .18s ease-out}
- @keyframes weight-in{from{opacity:.73;translate:.4em 0}}
- @keyframes align-field{from{opacity:.75}}
- @supports(animation-timeline:view()){
-  /* The dialog owns its own scrollport; input fields never move. */
-  dialog[open] .modal-intro :is(h2,p,.mini,.sum,.selections):not(:focus-within){
-   animation:leaf linear both;animation-timeline:view();animation-range:entry 0% exit 100%
-  }
-  @keyframes leaf{0%{translate:-.42em 0;opacity:.78}20%,80%{translate:none;opacity:1}100%{translate:.35em 0;opacity:.86}}
+ [data-cue=rule] .i-go{scale:calc(1 - .53 * var(--enter))}
+ .list-questions details:not([open]) .i-down{rotate:calc(72deg * var(--enter))}
+ .ledger [data-cue=total]{position:relative;border-color:transparent}
+ [data-cue=total]:before{
+  content:"";position:absolute;inset:-1px 0 auto;height:1px;
+  background:var(--line);transform-origin:right;scale:calc(1 - var(--enter)) 1
  }
+ [data-cue=room]{clip-path:inset(calc(14% * var(--enter)) 0 0 0 round var(--curve))}
+ .office[data-cue=room]{clip-path:inset(0 0 0 calc(24% * var(--enter)) round var(--curve))}
+ .office[data-cue=room] .daylight{opacity:calc(1 - var(--enter))}
+ .list-reviews [data-cue=voice]::first-letter{color:color-mix(in srgb,currentColor,var(--line) calc(80% * var(--enter)))}
+ [data-cue=voice]{position:relative}
+ [data-cue=voice]:before{
+  content:"";position:absolute;inset:-.48em auto auto 0;height:1px;width:62%;pointer-events:none;
+  transform-origin:left;background:var(--line);
+  opacity:calc(1 - max(calc(2 * var(--enter) - 1),calc(1 - 2 * var(--enter))));
+  scale:calc(1 - var(--enter)) 1
+ }
+ .list-reviews>div:nth-child(even) [data-cue=voice]:before{transform-origin:right;left:auto;right:0}
+ #invitation[data-cue=band]{background:color-mix(in srgb,var(--band),var(--paper) calc(66% * var(--enter)))}
+ #invitation[data-cue=band] .relief img{scale:1 calc(1 - .58 * var(--enter));rotate:calc(5deg * var(--enter))}
+ [data-cue=action] .icon{scale:calc(1 - .33 * var(--enter))}
+ [data-cue=action]:is(.capsule) [data-layer=cap-shadow]{opacity:calc(1 - .65 * var(--enter))}
+ .field:focus-within,.unknown:focus-within,.choice:focus-within{color:var(--selected)}
+ .kit-body .mini{animation:weight-in .23s ease-out}
+ dialog[open] .modal-intro :is(.field,.unknown,.choice,.text-action){animation:align-field .18s ease-out}
+ @keyframes weight-in{from{opacity:.80;clip-path:inset(0 12% 0 0 round var(--curve))}to{opacity:1;clip-path:inset(0 round var(--curve))}}
+ @keyframes align-field{from{opacity:.88}}
+ button:active .i-go{scale:.86}
+ .type:active,.line:active,.list-questions summary:active{background:var(--band)}
+ .type:active .mini{scale:.97}
 }
-@media(max-width:1023px),(pointer:coarse){[data-cue]{--span:clamp(7px,2.1vw,12px)}}
+
 /* No pointer inference from a synthetic click. data-mouse is set only by
    real eligible mouse movement. Decorative artwork never gets a hand. */
 @media(min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
@@ -216,3 +199,76 @@
 }
 @media print{[data-cue]{--ink:0!important}}
 
+
+/* Three physical planes. Independent wrappers keep the light, feet and both
+   shadows registered to their own solid. No rotation of the condenser grille. */
+.stage .plane,.outlet{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.outlet{display:none}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .stage[data-ambient] .outlet{display:block}
+ .stage[data-ambient]{--cycle:8.6s;--drift:1}
+ .stage[data-ambient] .plane{
+  transform-origin:50% 90%;animation:studio-orbit var(--cycle) cubic-bezier(.44,0,.56,1) infinite paused;
+  translate:calc(var(--travel-x) * var(--sight,0) + var(--scroll-x) * var(--join,0)) 0;
+ }
+ .stage .rear{
+  --orbit:3.1%;--travel-x:4.7%;--scroll-x:4%;
+  rotate:calc(var(--lift,0) * 1.15deg);
+ }
+ .stage .middle{--orbit:.55%;--travel-x:1%;--scroll-x:1%}
+ .stage .front{--orbit:-1.1%;--travel-x:-1.45%;--scroll-x:-1%}
+ .stage[data-ambient] .vane{
+  transform-origin:0 0;animation:open-vent var(--cycle) cubic-bezier(.42,0,.38,1) infinite paused
+ }
+ .stage[data-live=true] :is(.plane,.vane){animation-play-state:running}
+ @keyframes open-vent{
+  0%,91%,100%{transform:scaleY(1)}
+  30%,42%{transform:scaleY(.20)}
+  60%{transform:scaleY(.75)}
+  71%{transform:scaleY(.5)}
+ }
+ @keyframes studio-orbit{
+  0%,100%{transform:translateX(0)}
+  26%{transform:translateX(calc(var(--orbit) * var(--drift)))}
+  74%{transform:translateX(calc(-1 * var(--orbit) * var(--drift)))}
+ }
+}
+@media(max-width:1023px),(pointer:coarse){
+ .stage[data-ambient]{--cycle:9.6s;--drift:.79}
+ .stage .middle{--orbit:0%}
+}
+@media print{.stage .outlet{display:none!important}.stage .plane{transform:none!important;animation:none!important;translate:none!important}}
+
+/* Photo-surface scale is here, not on the independent scroll translation.
+   Grounded parts and their optical supports always move as one. */
+@media(min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .detail .macro-holder,.tabletop .item,.mini>.item,.room .bed,.room .desk-set,.room .partition,.relief{
+  transition:scale .42s cubic-bezier(.2,.72,.28,1),rotate .42s ease,filter .28s
+ }
+ .spread>span img{transition:filter .25s,transform .33s cubic-bezier(.23,.72,.2,1)}
+ .mini .item,.room .bed,.room .desk-set{transform-origin:50% 93%}
+ .exhibit[data-held] .tabletop .machine{transform:rotate(-2deg) scale(var(--match,1))}
+ html[data-mouse] .detail:hover .macro-holder{scale:1.04}
+ html[data-mouse] .spread:hover>span img{transform:translateX(var(--fan,0%))}
+ .spread>span:nth-child(1){--fan:-19%}
+ .spread>span:nth-child(2){--fan:-48%}
+ .spread>span:nth-child(3){--fan:-34%}
+ .spread>span:nth-child(4){--fan:-5%}
+ .spread>span:nth-child(5){--fan:-4%}
+ .spread>span:nth-child(7){--fan:6%}
+ .spread>span:nth-child(8){--fan:16%}
+ .spread>span:nth-child(9){--fan:21%}
+ html[data-mouse] .tabletop:hover .machine{scale:1.025}
+ html[data-mouse] .tabletop:hover .remote{rotate:-8deg;scale:1.055}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .wall .inside{scale:1.09}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .wall .outside{scale:.98}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .multi-upper{scale:1.13}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .multi-lower{scale:1.08;transition-delay:45ms}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .item.cassette{scale:1.07;rotate:1.9deg}
+ html[data-mouse] :is(.type:hover,.kit-body:hover) .item.duct{scale:1.082;transform-origin:82% 91%}
+ html[data-mouse] .bedroom:hover .bed{scale:1.042}
+ html[data-mouse] .office:hover .desk-set-0{scale:1.037}
+ html[data-mouse] .office:hover .desk-set-1{scale:.98}
+ html[data-mouse] .office:hover .partition{scale:1.32 1}
+ html[data-mouse] #invitation:hover .relief{scale:1.035 1.17}
+}

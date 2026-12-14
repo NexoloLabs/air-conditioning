@@ -11,7 +11,7 @@ export function human(){
  return matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(forced-colors: active)').matches;
 }
 export function desktop(){
- return !human()&&navigator.maxTouchPoints===0&&
+ return !human()&&
   matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches;
 }
 export function paused(){return document.hidden||document.querySelector('dialog[open]')!==null}
